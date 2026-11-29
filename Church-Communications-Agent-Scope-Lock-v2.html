@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="version" content="2026-11-29-scope-lock-v2">
+<title>Church Communications Agent — Master User &amp; Admin Journeys (v2 Scope-Lock Spec)</title>
+<style>
+  :root{
+    --ink:#1a1c2c;
+    --ink-soft:#4a4f66;
+    --muted:#767c95;
+    --line:#e3e6f0;
+    --bg:#f6f7fb;
+    --card:#ffffff;
+    --brand:#4b3f8f;
+    --brand-soft:#efeafc;
+    --brand-2:#0f7d6b;
+    --brand-2-soft:#e5f5f1;
+    --gold:#a9822b;
+    --gold-soft:#fdf5e3;
+    --danger:#b42318;
+    --danger-soft:#fef3f2;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(26,28,44,.05), 0 8px 24px rgba(26,28,44,.06);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:0 28px}
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  section:first-of-type{border-top:none}
+
+  .topbar{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,.92);backdrop-filter:saturate(180%) blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .wrap{display:flex;align-items:center;gap:22px;height:58px}
+  .topbar .brand{font-weight:700;font-size:14px;letter-spacing:-.01em;white-space:nowrap}
+  .topbar nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+  .topbar nav::-webkit-scrollbar{display:none}
+  .topbar nav a{
+    font-size:12.5px;color:var(--ink-soft);text-decoration:none;
+    padding:6px 10px;border-radius:8px;white-space:nowrap;font-weight:500;
+  }
+  .topbar nav a:hover{background:var(--brand-soft);color:var(--brand)}
+
+  .cover{
+    background:linear-gradient(160deg,#2c2555 0%,#4b3f8f 55%,#6b5cb8 100%);
+    color:#fff;padding:72px 0 64px;border:none;
+  }
+  .cover .eyebrow{
+    display:inline-block;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+    background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);
+    padding:6px 13px;border-radius:99px;margin-bottom:22px;font-weight:600;
+  }
+  .cover h1{
+    font-size:clamp(28px,4.2vw,44px);line-height:1.12;margin:0 0 14px;
+    letter-spacing:-.028em;font-weight:700;max-width:22ch;
+  }
+  .cover .sub{font-size:16.5px;color:rgba(255,255,255,.86);max-width:68ch;margin:0 0 30px}
+  .cover .sub strong{color:#fff;font-weight:600}
+  .meta{display:flex;flex-wrap:wrap;gap:12px}
+  .meta div{
+    background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+    padding:11px 15px;border-radius:10px;min-width:140px;
+  }
+  .meta span{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.62);margin-bottom:3px;font-weight:600}
+  .meta b{font-size:13.5px;font-weight:600}
+
+  .kicker{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);font-weight:700;margin-bottom:10px}
+  h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2;margin:0 0 12px;letter-spacing:-.022em;font-weight:700}
+  h3{font-size:18px;margin:32px 0 10px;letter-spacing:-.012em;font-weight:650}
+  h4{font-size:14.5px;margin:20px 0 8px;font-weight:650}
+  .lede{font-size:16px;color:var(--ink-soft);max-width:78ch;margin:0 0 8px}
+  p{margin:0 0 14px}
+  a{color:var(--brand)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:24px;line-height:1.1;letter-spacing:-.03em;color:var(--brand);font-weight:700}
+  .stat span{display:block;font-size:12.5px;color:var(--muted);margin-top:6px}
+
+  .sys-block{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:20px;box-shadow:var(--shadow);
+  }
+  .sys-block .slabel{
+    display:inline-flex;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+    padding:5px 10px;border-radius:99px;margin-bottom:10px;color:var(--brand);background:var(--brand-soft);
+  }
+  .sys-block.lock .slabel{color:var(--brand-2);background:var(--brand-2-soft)}
+  .sys-block.admin .slabel{color:#6f5518;background:var(--gold-soft)}
+  .sys-block h3{margin:0 0 6px;font-size:16px}
+  .sys-block p{margin:0;font-size:13.4px;color:var(--ink-soft)}
+  .sys-pipes{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .sys-pipes span{
+    font-size:11.5px;font-weight:650;color:var(--ink-soft);background:#fff;
+    border:1px solid var(--line);border-radius:8px;padding:5px 9px;
+  }
+
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+  table{width:100%;border-collapse:collapse;font-size:13.2px;min-width:640px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{
+    background:#fafbfe;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;white-space:nowrap;
+  }
+  tbody tr:last-child td{border-bottom:none}
+  .tag{
+    display:inline-block;font-size:11px;font-weight:650;padding:3px 8px;border-radius:6px;
+    background:var(--brand-soft);color:var(--brand);white-space:nowrap;
+  }
+  .tag.green{background:var(--brand-2-soft);color:var(--brand-2)}
+  .tag.gold{background:var(--gold-soft);color:var(--gold)}
+  .tag.out{background:#f4f4f7;color:var(--muted)}
+
+  ul.clean{list-style:none;padding:0;margin:0}
+  ul.clean li{position:relative;padding-left:22px;margin-bottom:9px;font-size:13.8px;color:var(--ink-soft)}
+  ul.clean li::before{
+    content:"";position:absolute;left:6px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--brand);
+  }
+  ul.clean li b,ul.clean li strong{color:var(--ink);font-weight:650}
+  ul.check li::before{content:"✓";left:0;top:0;width:auto;height:auto;background:none;color:var(--brand-2);font-weight:800;font-size:13px}
+  ul.x li::before{content:"×";left:0;top:-1px;width:auto;height:auto;background:none;color:var(--muted);font-weight:800;font-size:15px}
+
+  .callout{
+    background:var(--brand-2-soft);border:1px solid #c9e9e0;border-left:3px solid var(--brand-2);
+    border-radius:10px;padding:14px 16px;font-size:13.5px;color:#0c5c4f;
+  }
+  .callout b{color:#08423a}
+  .callout.warn{background:var(--gold-soft);border-color:#f0e2bd;border-left-color:var(--gold);color:#6f5518}
+  .callout.warn b{color:#54400f}
+  .callout.soft{background:var(--brand-soft);border-color:#ddd4f5;border-left-color:var(--brand);color:#3d3470}
+  .callout.soft b{color:#2c2555}
+  .callout.danger{background:var(--danger-soft);border-color:#fecdca;border-left-color:var(--danger);color:#7a271a}
+  .callout.danger b{color:#55160c}
+
+  .flowstrip{display:grid;grid-template-columns:repeat(8,1fr);gap:0;margin:20px 0 8px}
+  @media(max-width:980px){.flowstrip{grid-template-columns:repeat(4,1fr);gap:10px}.flow-node:nth-child(4)::after{display:none}}
+  @media(max-width:560px){.flowstrip{grid-template-columns:1fr 1fr}.flow-node:nth-child(even)::after{display:none}}
+  .flow-node{text-align:center;padding:0 4px;position:relative}
+  .flow-node::after{content:"→";position:absolute;right:-4px;top:14px;color:var(--muted);font-size:14px;font-weight:600}
+  .flow-node:last-child::after{display:none}
+  .flow-node .n{
+    width:32px;height:32px;border-radius:9px;background:var(--brand);color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:11.5px;margin-bottom:7px;
+  }
+  .flow-node h5{margin:0 0 2px;font-size:12px;font-weight:700}
+  .flow-node p{margin:0;font-size:11px;color:var(--muted);line-height:1.3}
+
+  .jstep{display:grid;grid-template-columns:1fr 1.2fr;gap:22px;align-items:start;margin-top:26px}
+  .jstep.reverse{grid-template-columns:1.2fr 1fr}
+  .jstep.full{grid-template-columns:1fr}
+  @media(max-width:900px){.jstep,.jstep.reverse{grid-template-columns:1fr}}
+  .jcopy h4{margin-top:0}
+  .jcopy p,.jcopy li{font-size:13.6px;color:var(--ink-soft)}
+  .step-badge{
+    display:inline-flex;align-items:center;gap:7px;
+    background:var(--brand-soft);color:var(--brand);
+    font-size:11.5px;font-weight:700;letter-spacing:.02em;
+    padding:5px 11px;border-radius:99px;margin-bottom:12px;
+  }
+  .route{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--muted);background:#f4f5fa;padding:2px 7px;border-radius:5px}
+
+  .desk{background:#e8eaf2;border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:var(--shadow)}
+  .desk-chrome{
+    display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+    border-radius:10px 10px 0 0;padding:9px 12px;
+  }
+  .desk-dots{display:flex;gap:5px}
+  .desk-dots i{width:9px;height:9px;border-radius:50%;display:block;background:#d5d9e8}
+  .desk-dots i:nth-child(1){background:#ff6b6b}
+  .desk-dots i:nth-child(2){background:#f5c542}
+  .desk-dots i:nth-child(3){background:#51cf66}
+  .desk-url{
+    flex:1;background:#f4f5fa;border:1px solid var(--line);border-radius:7px;
+    padding:5px 12px;font-size:11.5px;color:var(--muted);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .desk-body{background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;overflow:hidden}
+  .desk-navrow{
+    display:flex;gap:4px;padding:9px 12px;border-bottom:1px solid var(--line);background:#fafbfe;
+    font-size:11.5px;font-weight:650;color:var(--muted);flex-wrap:wrap;align-items:center;
+  }
+  .desk-navrow span.on{color:var(--brand);background:var(--brand-soft);padding:4px 8px;border-radius:7px}
+  .desk-navrow span{padding:4px 8px}
+  .desk-navrow .right{margin-left:auto;color:var(--ink-soft)}
+  .desk-main{padding:14px 16px}
+  .desk-stepper{
+    display:flex;flex-wrap:wrap;gap:4px;padding:8px 12px;border-bottom:1px solid var(--line);
+    background:#f7f8fc;font-size:10.5px;font-weight:650;color:var(--muted);
+  }
+  .desk-stepper span{padding:3px 7px;border-radius:6px}
+  .desk-stepper span.on{background:var(--brand);color:#fff}
+
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px}
+  .field .boxish{
+    border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;background:#fafbfe;color:var(--ink);
+  }
+  .fieldrow{display:flex;gap:10px}
+  .field.half{flex:1}
+  @media(max-width:560px){.fieldrow{flex-direction:column}}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    font-size:12.5px;font-weight:650;padding:9px 14px;border-radius:8px;border:1px solid transparent;cursor:default;
+  }
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.ghost{background:#f4f6fd;color:var(--ink-soft);border-color:var(--line)}
+  .btn.green{background:var(--brand-2);color:#fff}
+  .btn.block{display:flex;width:100%}
+  .btn.sm{padding:6px 10px;font-size:11.5px}
+  .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+  .choice{
+    border:1.5px solid var(--line);border-radius:10px;padding:10px 11px;margin-top:7px;background:#fff;
+  }
+  .choice.on{border-color:var(--brand);background:var(--brand-soft)}
+  .choice b{display:block;font-size:12.5px;margin-bottom:2px}
+  .choice span{font-size:11.5px;color:var(--muted)}
+
+  .drop{
+    border:1.6px dashed #c9cde0;border-radius:10px;padding:14px;text-align:center;
+    background:#fafbfe;color:var(--muted);font-size:12px;margin-top:6px;
+  }
+  .drop b{display:block;color:var(--ink);margin-bottom:3px}
+
+  .bubble{
+    max-width:96%;padding:10px 12px;border-radius:12px;font-size:12.4px;line-height:1.45;margin-bottom:8px;
+  }
+  .bubble.bot{background:#f4f6fd;color:var(--ink);border:1px solid var(--line);border-bottom-left-radius:4px}
+  .bubble.me{background:var(--brand);color:#fff;border-bottom-right-radius:4px;margin-left:auto}
+  .bubble .who{display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin-bottom:4px;opacity:.7}
+
+  .season-pill{
+    display:inline-block;margin:6px 0 10px;background:var(--gold-soft);color:#7d6220;border:1px solid #f0e2bd;
+    font-size:11.5px;font-weight:650;padding:6px 10px;border-radius:8px;
+  }
+  .hist{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .hrow{
+    display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;
+    padding:9px 11px;border-top:1px solid var(--line);font-size:12px;
+  }
+  .hrow:first-child{border-top:none}
+  .hrow b{display:block;font-size:12.4px}
+  .hrow small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+  .hrow .st{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .hrow .st.ok{color:var(--brand-2)}
+  .hrow .st.draft{color:var(--gold)}
+  .hrow .go{font-size:11.5px;font-weight:650;color:var(--brand);white-space:nowrap}
+
+  .thumbrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .thumb{
+    width:72px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fafbfe;text-align:center;
+  }
+  .thumb .sw{height:46px;background:linear-gradient(135deg,#4b3f8f,#a9822b)}
+  .thumb .sw.g{background:linear-gradient(135deg,#2f6b4f,#7d9e6a)}
+  .thumb .sw.s{background:linear-gradient(135deg,#c9a227,#f5e6b8)}
+  .thumb small{display:block;font-size:9.5px;color:var(--muted);padding:4px 3px;line-height:1.2}
+
+  .modalish{
+    border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;
+    box-shadow:0 12px 32px rgba(26,28,44,.12);max-width:360px;margin:8px auto;
+  }
+  .modalish h5{margin:0 0 8px;font-size:14px}
+  .modalish p{font-size:12.5px;color:var(--ink-soft);margin:0 0 12px}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;min-height:360px}
+  @media(max-width:760px){.split{grid-template-columns:1fr}}
+  .split-left{border-right:1px solid var(--line);padding:12px 14px;background:#fff}
+  .split-right{padding:14px;background:#f3f4f8}
+  .sec-card{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:#fafbfe}
+  .sec-card h6{margin:0 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .sec-card p{margin:0;font-size:12px;color:var(--ink-soft)}
+
+  .leaflet{
+    background:#fff;border:1px solid #d8dbe8;border-radius:4px;
+    box-shadow:0 10px 28px rgba(26,28,44,.12);max-width:280px;margin:0 auto;overflow:hidden;
+  }
+  .leaflet-cover{
+    background:linear-gradient(180deg,#2c2555 0%,#5a4a20 100%);
+    color:#f7efd4;padding:22px 16px 18px;text-align:center;min-height:130px;
+  }
+  .leaflet-cover .season{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.8;margin-bottom:8px}
+  .leaflet-cover h6{margin:0 0 6px;font-size:18px;letter-spacing:-.02em;font-family:Georgia,serif;font-weight:600}
+  .leaflet-cover p{margin:0;font-size:11px;opacity:.85}
+  .leaflet-body{padding:12px 14px}
+  .leaflet-body h6{margin:0 0 5px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+  .leaflet-body p{margin:0 0 8px;font-size:11px;color:var(--ink-soft);line-height:1.4}
+  .leaflet-foot{border-top:1px solid var(--line);padding:8px 14px 10px;font-size:9px;color:var(--muted);line-height:1.35}
+
+  .bi-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px}
+  .bi-col div{border:1px solid var(--line);border-radius:6px;padding:8px;background:#fff}
+  .bi-col b{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+  @media(max-width:700px){.kpi{grid-template-columns:1fr 1fr}}
+  .kpi div{background:#fafbfe;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .kpi b{display:block;font-size:18px;color:var(--brand);letter-spacing:-.02em}
+  .kpi span{font-size:10.5px;color:var(--muted)}
+
+  .admin-table{width:100%;border-collapse:collapse;font-size:11.5px}
+  .admin-table th{text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+  .admin-table td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+  .admin-table tr:last-child td{border-bottom:none}
+
+  .mockcap{text-align:center;font-size:12px;color:var(--muted);margin-top:10px}
+  .note-box{
+    font-size:12.5px;color:var(--ink-soft);background:#fafbfe;border:1px solid var(--line);
+    border-radius:10px;padding:12px 14px;margin-top:10px;
+  }
+  .inv{
+    border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff;box-shadow:var(--shadow);
+  }
+  .inv .num{
+    display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;
+    border-radius:8px;background:var(--brand);color:#fff;font-size:12px;font-weight:700;margin-bottom:8px;
+  }
+  .inv h4{margin:0 0 6px;font-size:14px}
+  .inv p{margin:0;font-size:13px;color:var(--ink-soft)}
+
+  footer{padding:36px 0 56px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+  footer b{color:var(--ink-soft)}
+
+  @media print{
+    body{background:#fff}
+    .topbar{display:none}
+    section{page-break-inside:avoid;padding:24px 0}
+    .cover{background:#4b3f8f !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .card,.stat,.desk,.leaflet,.sys-block,.inv,.tablewrap{box-shadow:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">Scope-Lock Spec · v2</div>
+    <nav>
+      <a href="#flow">Architecture</a>
+      <a href="#parish">Parish journey</a>
+      <a href="#bilingual">Bilingual</a>
+      <a href="#admin">Admin</a>
+      <a href="#week0">Week 0</a>
+    </nav>
+  </div>
+</div>
+
+<section class="cover">
+  <div class="wrap">
+    <div class="eyebrow">Master User &amp; Admin Journeys · v2 Scope-Lock Spec</div>
+    <h1>Church Communications Agent</h1>
+    <p class="sub">Phase 1 Sunday bulletin agent — screen-by-screen lock for coding after Week 0.<br>
+    Prepared for <strong>Lorenzo</strong> (Platform Owner).</p>
+    <div class="meta">
+      <div><span>Commercials</span><b>$6,000 · 8 weeks</b></div>
+      <div><span>Target launch</span><b>January / Q1 parish pilots</b></div>
+      <div><span>App &amp; admin UI</span><b>English-only</b></div>
+      <div><span>Bilingual EN/ES</span><b>Printed booklet only</b></div>
+    </div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="wrap">
+    <div class="kicker">How the platform fits together</div>
+    <h2>Four connected layers</h2>
+    <p class="lede">Everything below this page is the Phase 1 build. Mockups follow the Scope-Lock Spec wireframes.</p>
+    <div class="grid g2" style="margin-top:22px">
+      <div class="sys-block lock">
+        <div class="slabel">Layer 1 · Week 0 inputs</div>
+        <h3>From you, before we build</h3>
+        <p>4–6 sample bulletin PDFs; 1–2 public-domain music library URLs; announcement-writing guide; OpenAI API key; licensed NRSV (EN) plus Dios Habla Hoy &amp; El Libro de Oración Común (ES).</p>
+        <div class="sys-pipes">
+          <span>Sample PDFs</span><span>PD music URLs</span><span>Announcement guide</span><span>OpenAI key</span><span>NRSV + DHH + LOC</span>
+        </div>
+      </div>
+      <div class="sys-block">
+        <div class="slabel">Layer 2 · Core engines</div>
+        <h3>Reliable backend</h3>
+        <p>RCL + scripture database, public-domain hymn catalog, private past-covers gallery, AI covers &amp; notice polish, 300 DPI duplex PDF with dual legal footers.</p>
+        <div class="sys-pipes">
+          <span>RCL calendar</span><span>PD hymn catalog</span><span>Cover gallery</span><span>AI covers &amp; notices</span><span>300 DPI PDF</span>
+        </div>
+      </div>
+      <div class="sys-block">
+        <div class="slabel">Layer 3 · Parish app</div>
+        <h3>Shared church-office login</h3>
+        <p>3-field setup + Steps 0–7 weekly flow, Fast-Track reuse, and approval required before anyone can print.</p>
+        <div class="sys-pipes">
+          <span>Sign in / Sign up</span><span>Parish setup</span><span>Steps 0–7</span><span>Fast-Track</span><span>Approval gate</span>
+        </div>
+      </div>
+      <div class="sys-block admin">
+        <div class="slabel">Layer 4 · Owner console</div>
+        <h3>Your admin console</h3>
+        <p>Four tabs: Parishes, Gift unlock codes (e.g. LORENZO-GIFT), OpenAI key &amp; spend guardrails, EN/ES RCL calendar checker.</p>
+        <div class="sys-pipes">
+          <span>Parishes</span><span>Gift codes</span><span>AI usage &amp; key</span><span>EN/ES checker</span>
+        </div>
+      </div>
+    </div>
+    <div class="callout soft" style="margin-top:18px">
+      <b>Commercial lock:</b> Phase 1 = the Sunday bulletin agent specified on this page. Further product ideas stay for later phases after pilots prove the weekly job.
+    </div>
+  </div>
+</section>
+
+<section id="parish">
+  <div class="wrap">
+    <div class="kicker">Section 2 · Part 1 — Parish user journey</div>
+    <h2>Screen-by-screen weekly flow</h2>
+    <p class="lede">Every screen defines entry state, visual wireframe, click-by-click behavior, and edge cases from the Scope-Lock Spec.</p>
+
+    <div class="flowstrip">
+      <div class="flow-node"><div class="n">0</div><h5>Login</h5><p>Shared parish</p></div>
+      <div class="flow-node"><div class="n">S</div><h5>Setup</h5><p>3 fields</p></div>
+      <div class="flow-node"><div class="n">1</div><h5>Leaflets</h5><p>+ Fast-Track</p></div>
+      <div class="flow-node"><div class="n">2</div><h5>Sunday</h5><p>Feast fork</p></div>
+      <div class="flow-node"><div class="n">3</div><h5>Cover</h5><p>Upload / AI</p></div>
+      <div class="flow-node"><div class="n">4</div><h5>Hymns</h5><p>PD / license</p></div>
+      <div class="flow-node"><div class="n">5</div><h5>Notes</h5><p>AI polish</p></div>
+      <div class="flow-node"><div class="n">6–7</div><h5>Approve</h5><p>Print PDFs</p></div>
+    </div>
+
+    <!-- STEP 0 -->
+    <div class="jstep" id="step0">
+      <div class="jcopy">
+        <div class="step-badge">Step 0 · Auth</div>
+        <h3 style="margin-top:0">Shared parish Sign-In, Sign-Up &amp; Forgot Password</h3>
+        <p>Sign in · Create account · Forgot password</p>
+        <p>One shared parish office account (e.g. <b>office@stmarks.org</b>) so defaults, license numbers, drafts, and approved history stay with the parish when staff changes.</p>
+        <ul class="clean">
+          <li><b>Sign In:</b> Checks the parish is active. First visit → one-time setup; returning offices go straight to the Leaflets shelf.</li>
+          <li><b>Create account (two ways in):</b>
+            <ul class="clean" style="margin-top:8px">
+              <li><b>Normal signup:</b> You share the app URL. The parish clicks Create account, enters email / password / confirm, then finishes the short 3-field setup. AI covers stay locked until you unlock them with a gift code.</li>
+              <li><b>Admin invite:</b> From your Owner console you click + Invite Parish. They get a welcome email with a Set Password link (account is already created), then the same short setup. AI covers stay locked until they redeem a gift code — same rule as normal signup.</li>
+            </ul>
+          </li>
+          <li><b>Forgot password:</b> Sends a time-limited reset link, with a generic confirmation so account emails are never revealed.</li>
+          <li><b>One session at a time:</b> Each parish email allows one active login. A new sign-in on another device ends the previous session, so two people are not editing the same draft at once.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/login</div>
+          </div>
+          <div class="desk-body">
+            <div class="desk-main" style="max-width:340px;margin:0 auto;padding:28px 18px">
+              <div style="text-align:center;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);font-weight:700;margin-bottom:14px">Communications Agent</div>
+              <div class="card" style="box-shadow:none;padding:18px">
+                <h4 style="margin:0 0 4px;text-align:center">Sign in to your parish</h4>
+                <p style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:14px">One login for the church office</p>
+                <div class="field"><label>Parish email</label><div class="boxish">office@stmarks.org</div></div>
+                <div class="field"><label>Password</label><div class="boxish">••••••••••••</div></div>
+                <div style="text-align:right;font-size:12px;margin:-4px 0 12px"><a href="#step0">Forgot password?</a></div>
+                <div class="btn primary block">Sign In</div>
+                <p style="text-align:center;font-size:12px;margin:14px 0 0;color:var(--ink-soft)">New parish? <a href="#step0">Create account</a></p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mockcap">Wireframe · Step 0 Sign-In (from Scope-Lock Spec)</p>
+      </div>
+    </div>
+
+    <!-- SETUP -->
+    <div class="jstep reverse" id="setup">
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/settings/parish</div>
+          </div>
+          <div class="desk-body">
+            <div class="desk-navrow">
+              <span>Leaflets</span><span>This Sunday</span><span class="on">Parish</span>
+              <span class="right">Sign out</span>
+            </div>
+            <div class="desk-main">
+              <div class="desk-navrow" style="padding:0 0 10px;border:none;background:transparent">
+                <span class="on">Parish</span><span>Template</span><span>Season</span><span>License</span>
+              </div>
+              <div class="field"><label>Church name</label><div class="boxish">St. Mark's Episcopal Church</div></div>
+              <div class="fieldrow">
+                <div class="field half"><label>OneLicense number (optional)</label><div class="boxish">#A-700000</div></div>
+                <div class="field half"><label>Ordinary-time track</label><div class="boxish">Track 2 · Thematic ▾</div></div>
+              </div>
+              <p style="font-size:12px;color:var(--muted);margin:0 0 12px">Bible edition: Standard NRSV (shared across all parishes)</p>
+              <div class="btn primary">Save parish defaults</div>
+            </div>
+          </div>
+        </div>
+        <p class="mockcap">One-Time Setup · only 3 core defaults</p>
+      </div>
+      <div class="jcopy">
+        <div class="step-badge">First visit · Parish profile</div>
+        <h3 style="margin-top:0">Parish Profile &amp; Settings</h3>
+        <p>Shown on first login; always available from the Parish tab. Bible edition is fixed to NRSV. Layout is chosen per draft on Step 1 — not here.</p>
+        <ul class="clean">
+          <li><b>Parish sub-tab:</b> Church Name (required), optional Address/Service Time, OneLicense #, Track 1 Continuous or Track 2 Thematic. Saving completes onboarding.</li>
+          <li><b>Template sub-tab:</b> Inspect/customize fixed ceremony text (~70% Order of Service). Does not lock one visual layout for every Sunday.</li>
+          <li><b>Season sub-tab:</b> Current season and year cycle (A/B/C), Track selector, and upcoming rollover dates (e.g. Advent 1 → Year B).</li>
+          <li><b>License sub-tab:</b> OneLicense #, footer preview, AI cover access status, and enter unlock code if needed.</li>
+          <li><b>Blank OneLicense:</b> Fine for public-domain-only parishes. If a OneLicense PDF is uploaded in Step 4, Step 6 asks for the number before approval.</li>
+          <li><b>Track mid-season change:</b> Updates future and draft leaflets only — never changes already-approved PDFs.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="jstep" id="step1">
+      <div class="jcopy">
+        <div class="step-badge">Step 1 · Landing</div>
+        <h3 style="margin-top:0">Past Approved Leaflets Shelf</h3>
+        <p>Default home for returning parishes. Drafts stay separate from locked Approved PDFs so nobody reprints an unfinished leaflet by mistake.</p>
+        <ul class="clean">
+          <li><b>THIS WEEK — Not started:</b> Start fresh → Choose Layout (Standard / Compact / Bilingual) → Draft → Step 2.</li>
+          <li><b>In progress:</b> Continue draft at the exact saved step.</li>
+          <li><b>Already approved:</b> Open PDF; Re-open to edit returns it to Draft until approved again.</li>
+          <li><b>Start from this (Fast-Track):</b> Reuses layout, cover, and hymn choices (including private OneLicense PDFs from that parish). Loads this year’s readings and Collect. <b>Clears all announcements.</b> Skips ahead to Step 5 so the office only rewrites what’s new this week.</li>
+          <li><b>Prepare a different date:</b> Date picker for future Sundays.</li>
+          <li><b>Empty state:</b> “No approved leaflets yet…” for brand-new parishes.</li>
+        </ul>
+        <div class="note-box">
+          <b>Once-a-year Ordinary Time Track banner</b> on first OT Sunday of a new year (~June) when track not yet confirmed: Keep Track 2 / Switch to Track 1. First-time setup auto-confirms initial year.
+        </div>
+      </div>
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/leaflets</div>
+          </div>
+          <div class="desk-body">
+            <div class="desk-navrow">
+              <span class="on">Leaflets</span><span>This Sunday</span><span>Parish</span>
+              <span class="right">Sign out</span>
+            </div>
+            <div class="desk-main">
+              <div style="background:var(--gold-soft);border:1px solid #f0e2bd;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#6f5518">
+                <b>New season · Ordinary Time starts this Sunday (Year A)</b><br>
+                Currently set to: Track 2 (Thematic)
+                <div class="btnrow" style="margin-top:8px">
+                  <span class="btn primary sm">Keep Track 2</span>
+                  <span class="btn ghost sm">Switch to Track 1</span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <b style="font-size:13px">This week</b>
+                <span class="btn ghost sm">Prepare a different date…</span>
+              </div>
+              <div class="hist" style="margin-bottom:14px">
+                <div class="hrow">
+                  <div><b>Sunday, November 1, 2026</b><small>Not started · All Saints' Day is available</small></div>
+                  <span class="st draft">Draft</span>
+                  <span class="go">Start fresh</span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <b style="font-size:13px">Approved this cycle</b>
+                <span style="font-size:11px;color:var(--muted)">Filter: All ▾ · Search</span>
+              </div>
+              <div class="hist">
+                <div class="hrow">
+                  <div><b>All Saints' Day · Nov 1, 2025</b><small>Year A · Last time this Sunday came around</small></div>
+                  <span class="st ok">Approved</span>
+                  <span class="go">Start from this</span>
+                </div>
+                <div class="hrow">
+                  <div><b>Proper 25 · Oct 26, 2025</b><small>Ordinary Time · Track 2</small></div>
+                  <span class="st ok">Approved</span>
+                  <span class="go">Open PDF</span>
+                </div>
+                <div class="hrow">
+                  <div><b>Proper 24 · Oct 19, 2025</b><small>Ordinary Time · Track 2</small></div>
+                  <span class="st ok">Approved</span>
+                  <span class="go">Open PDF</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mockcap">Step 1 · Leaflets shelf + optional Track banner</p>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="jstep reverse" id="step2">
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/this-sunday/calendar</div>
+          </div>
+          <div class="desk-body">
+            <div class="desk-stepper">
+              <span>1 Past</span><span class="on">2 Sunday</span><span>3 Cover</span><span>4 Hymns</span><span>5 Notes</span>
+            </div>
+            <div class="desk-main">
+              <div style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);font-weight:700">Communications Agent</div>
+              <div style="font-size:15px;font-weight:700;margin-top:2px">Good morning, Fr. Thomas · St. Mark's</div>
+              <div style="font-size:12px;color:var(--muted)">Wednesday · Preparing Sunday, November 1, 2026</div>
+              <div class="season-pill">White / Gold · All Saints' Day is available this Sunday</div>
+              <div class="bubble bot">
+                <span class="who">Agent</span>
+                Sunday is November 1. A major feast overlaps Ordinary Time. Which readings are we using?
+                <div class="choice on"><b>◉ All Saints' Day</b><span>Year A · Rev 7:9-17 · Ps 34 · 1 Jn 3:1-3 · Mt 5:1-12</span></div>
+                <div class="choice"><b>○ Proper 26</b><span>Year A · Track 2 on file · Habakkuk 1:1-4; 2:1-4 …</span></div>
+              </div>
+              <div class="bubble me" style="max-width:70%">
+                <span class="who">Fr. Thomas</span>
+                All Saints. Use the feast.
+              </div>
+              <div class="bubble bot">
+                <span class="who">Agent</span>
+                Locked. Loaded All Saints' Day readings (NRSV) &amp; Collect. I will not ask about Track 1 or Track 2.
+                <div class="btnrow"><span class="btn primary sm">Continue to Step 3: Cover</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mockcap">Step 2 · Case A forked Sunday (All Saints vs Proper 26)</p>
+      </div>
+      <div class="jcopy">
+        <div class="step-badge">Step 2 · Lectionary</div>
+        <h3 style="margin-top:0">Sunday &amp; Lectionary Selector</h3>
+        <p>Checks the Episcopal RCL for Years A, B, and C (NRSV). Asks a question only when the calendar genuinely forks.</p>
+        <ul class="clean">
+          <li><b>Path A — Fork:</b> Selecting All Saints pulls Feast Collect + 4 readings from local NRSV DB (never AI), color White/Gold, never asks Track. Selecting Proper 26 uses parish Track setting, Green.</li>
+          <li><b>Path B — Non-fork:</b> e.g. Advent 1 Year B — shows single appointed set; Confirm &amp; Continue to Cover. Church year rolls over on Advent 1.</li>
+          <li><b>Liturgical color:</b> Season tag for Step 2 badge + Step 3 AI cover prompt cue only — does not recolor inside B&amp;W PDF pages in Phase 1.</li>
+        </ul>
+        <div class="card" style="margin-top:12px;padding:14px">
+          <h4 style="margin:0 0 6px">Case B snapshot (non-fork)</h4>
+          <p style="margin:0;font-size:12.5px;color:var(--ink-soft)">First Sunday of Advent · Purple/Blue · Year B. Loaded Collect + Isaiah 64:1-9 · Ps 80 · 1 Cor 1:3-9 · Mk 13. No feast clash.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="jstep" id="step3">
+      <div class="jcopy">
+        <div class="step-badge">Step 3 · Cover</div>
+        <h3 style="margin-top:0">Cover image (gallery, unlock gate, review)</h3>
+        <p>Upload and past gallery are always free. AI covers need an admin unlock code from you. Every AI image still requires the priest to approve it.</p>
+        <ul class="clean">
+          <li><b>Upload:</b> JPEG or PNG up to 15 MB; warns if the image is too small for crisp 300 DPI print; saved privately to that parish only.</li>
+          <li><b>Past gallery:</b> Only this parish’s covers, newest first; hidden on a brand-new church’s first week.</li>
+          <li><b>Skip cover:</b> Typography-only front cover, then continue to hymns.</li>
+          <li><b>Unlock (if locked):</b> Parish enters a gift code (e.g. LORENZO-GIFT). Valid codes unlock AI covers. If they don’t have a code, or the code isn’t working, they tap <b>Don’t have a code? Request one from Lorenzo</b> — you get an email with the parish name and contact so you can send or fix a code. “Not now” returns to free upload/reuse.</li>
+          <li><b>AI review:</b> Approve keeps the cover and continues; Regenerate uses another weekly credit; Upload my own discards the AI image.</li>
+          <li><b>Caps:</b> Default 5 AI covers per parish per week, plus a monthly spend ceiling that protects your OpenAI bill.</li>
+          <li><b>Timeout:</b> Clear “10 to 20 seconds…” progress; one automatic retry; a failed generation never counts against the weekly limit.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/this-sunday/cover</div>
+          </div>
+          <div class="desk-body">
+            <div class="desk-stepper">
+              <span>2 Sunday</span><span class="on">3 Cover</span><span>4 Hymns</span><span>5 Notes</span>
+            </div>
+            <div class="desk-main">
+              <b style="font-size:13px">This Sunday · Cover</b>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:10px">All Saints' Day · Sunday, November 1, 2026 · Year A</div>
+              <div class="field"><label>1. Upload new photo (free)</label></div>
+              <div class="drop"><b>Drop a JPEG or PNG here</b>or Browse computer</div>
+              <div class="field" style="margin-top:12px"><label>2. Reuse a past cover from your parish (free)</label></div>
+              <div class="thumbrow">
+                <div class="thumb"><div class="sw g"></div><small>Oct 26 Green</small></div>
+                <div class="thumb"><div class="sw g"></div><small>Oct 19 Green</small></div>
+                <div class="thumb"><div class="sw s"></div><small>Nov 1 Saints</small></div>
+                <span style="font-size:11.5px;color:var(--brand);font-weight:650;align-self:center">See all</span>
+              </div>
+              <div class="field" style="margin-top:12px"><label>3. Generate with AI (paid · unlock code required)</label></div>
+              <div class="btn ghost block">✦ Generate with AI · Auto-prompted · Human review</div>
+              <div class="btnrow">
+                <span class="btn ghost sm">← Back</span>
+                <span class="btn ghost sm">Skip cover</span>
+                <span class="btn primary sm">Approve cover →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid g2" style="margin-top:12px">
+          <div class="modalish">
+            <h5>AI covers · Unlock code required</h5>
+            <p>Enter the unlock code from Lorenzo. Upload or reuse a past cover stays free.</p>
+            <div class="field"><label>Enter admin unlock code</label><div class="boxish">LORENZO-GIFT</div></div>
+            <div class="btn primary block sm">Apply &amp; Unlock</div>
+            <div style="margin:12px 0;border-top:1px dashed var(--line)"></div>
+            <p style="font-size:12px;color:var(--ink-soft);margin:0 0 8px;text-align:center">Don’t have a code? Or code not working?</p>
+            <div class="btn green block sm">Request code from Lorenzo</div>
+            <p style="font-size:11px;color:var(--muted);margin:8px 0 0;text-align:center">Emails Lorenzo with your parish name &amp; email</p>
+            <div class="btn ghost block sm" style="margin-top:10px">Not now · upload or reuse (Free)</div>
+          </div>
+          <div class="modalish" style="border-color:#c9e9e0;background:linear-gradient(180deg,#f3fbf8 0%,#fff 60%)">
+            <h5 style="color:var(--brand-2)">Request sent ✓</h5>
+            <p>We’ve emailed Lorenzo for St. Mark’s Episcopal Church (<b>office@stmarks.org</b>).</p>
+            <div class="note-box" style="margin:0 0 10px;text-align:left">
+              <b>What Lorenzo receives</b><br>
+              Subject: AI cover code request — St. Mark’s<br>
+              From: office@stmarks.org<br>
+              “Please send an unlock code — we don’t have one / code not working.”
+            </div>
+            <div class="btn ghost block sm">Back to cover options (Free)</div>
+          </div>
+        </div>
+        <div class="modalish" style="margin-top:12px;max-width:100%">
+          <h5>Review generated cover</h5>
+          <p>All Saints' Day · White / Gold · Year A</p>
+          <div style="height:90px;border-radius:8px;background:linear-gradient(135deg,#2c2555,#c9a227);margin-bottom:8px;max-width:280px"></div>
+          <div class="field" style="max-width:360px"><label>Optional guidance if regenerating</label><div class="boxish">warmer colors, stained glass…</div></div>
+          <p style="font-size:11.5px;color:var(--muted)">Weekly AI covers used: 1 of 5</p>
+          <div class="btnrow">
+            <span class="btn green sm">Approve cover</span>
+            <span class="btn ghost sm">Regenerate</span>
+            <span class="btn ghost sm">Upload my own</span>
+          </div>
+        </div>
+        <p class="mockcap">3a Cover chooser · 3b Unlock + Request from Lorenzo · Request-sent email · 3c Review</p>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="jstep reverse" id="step4">
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/this-sunday/music</div>
+          </div>
+          <div class="desk-body">
+            <div class="desk-stepper">
+              <span>3 Cover</span><span class="on">4 Hymns</span><span>5 Notes</span><span>6 Preview</span>
+            </div>
+            <div class="desk-main">
+              <b style="font-size:13px">This Sunday · Hymns &amp; Music</b>
+              <p style="font-size:12px;color:var(--muted);margin:4px 0 12px">Fill what you need — skip the rest</p>
+              <div class="sec-card">
+                <h6>1. Opening song (optional)</h6>
+                <p style="margin-bottom:6px"><span class="btn ghost sm">Search Free Library…</span> &nbsp;OR&nbsp; <span class="btn ghost sm">Upload OneLicense PDF</span></p>
+                <p>→ #287 For all the saints (Full song · Free) &nbsp;<a href="#step4">View</a> · <a href="#step4">✕</a></p>
+              </div>
+              <div class="sec-card">
+                <h6>2. Sequence song (optional)</h6>
+                <p style="margin-bottom:6px"><span class="btn ghost sm">Search Free Library…</span> &nbsp;OR&nbsp; <span class="btn ghost sm">Upload OneLicense PDF</span></p>
+                <p style="color:var(--muted);margin:0">(Left blank — skipped cleanly in printed booklet)</p>
+              </div>
+              <div class="sec-card">
+                <h6>3. Offertory song (optional)</h6>
+                <p style="margin-bottom:6px"><span class="btn ghost sm">Search Free Library…</span> &nbsp;OR&nbsp; <span class="btn ghost sm">Upload OneLicense PDF</span></p>
+                <p>→ 293.pdf (Full song · OneLicense · 1 pg) &nbsp;<a href="#step4">View</a> · <a href="#step4">✕</a></p>
+              </div>
+              <div class="sec-card">
+                <h6>4. Closing song (optional)</h6>
+                <p style="margin-bottom:6px"><span class="btn ghost sm">Search Free Library…</span> &nbsp;OR&nbsp; <span class="btn ghost sm">Upload OneLicense PDF</span></p>
+              </div>
+              <div class="sec-card" style="border-style:dashed">
+                <h6>5. Extra song (optional)</h6>
+                <p style="margin-bottom:6px"><span class="btn ghost sm">Search Free Library…</span> &nbsp;OR&nbsp; <span class="btn ghost sm">Upload OneLicense PDF</span></p>
+                <p style="color:var(--muted);margin:0;font-size:11.5px">Added via + Add an extra song · prints after the four standard slots</p>
+              </div>
+              <div class="btn ghost sm">+ Add an extra song</div>
+              <div class="note-box" style="margin-top:10px">
+                Auto legal footer (added only if any OneLicense PDF is uploaded):<br>
+                <i>Reprinted with permission under ONE LICENSE #A-700000. All rights reserved.</i>
+              </div>
+              <div class="btnrow">
+                <span class="btn ghost sm">← Back</span>
+                <span class="btn primary sm">Continue to Announcements →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mockcap">Step 4 · four standard slots + optional extra (matches Scope-Lock wireframe)</p>
+      </div>
+      <div class="jcopy">
+        <div class="step-badge">Step 4 · Music</div>
+        <h3 style="margin-top:0">Hymns &amp; Music</h3>
+        <div class="callout danger" style="margin-bottom:12px">
+          <b>Important:</b> The app does not choose or recommend songs. The priest or music director fills only the rows needed.
+        </div>
+        <ul class="clean">
+          <li><b>Four standard slots</b> in the booklet between the prayers: Opening → Sequence → Offertory → Closing. Each row has the same two choices: Search Free Library <i>or</i> Upload OneLicense PDF.</li>
+          <li><b>Empty rows:</b> Left blank and skipped cleanly — no empty gaps in the PDF.</li>
+          <li><b>+ Add an extra song:</b> Adds a 5th (or 6th) row when a service needs more than four hymns. Extra songs print as full sheet music <b>after</b> the four standard slots, in the order added.</li>
+          <li><b>Free library:</b> Search by number or title in your public-domain catalog. If copyrighted, the same row prompts a OneLicense PDF upload.</li>
+          <li><b>OneLicense PDF:</b> PDF only, up to 3 pages; rendered at 300 DPI; private to that parish; adds the legal footer automatically.</li>
+          <li><b>Printing:</b> Always prints the full song. We can confirm with you in Week 0 if a title-only option is ever needed.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="jstep" id="step5">
+      <div class="jcopy">
+        <div class="step-badge">Step 5 · Announcements</div>
+        <h3 style="margin-top:0">Rough notes → AI polish</h3>
+        <p>One screen, two panes (from the Scope-Lock wireframe): <b>left</b> is where the parish types or pastes rough notebook notes; <b>right</b> is the polished wording that will print on the leaflet after AI runs.</p>
+        <ul class="clean">
+          <li><b>Left — Paste rough notebook notes:</b> Free-text editor. Type messy shorthand (e.g. “vestry tues 7pm library”). Only public notices meant for print.</li>
+          <li><b>Polish my notes with AI:</b> Uses the left-pane text, the target Sunday date (so “tues” becomes “Tuesday, November 3”), and your announcement tone guide.</li>
+          <li><b>Right — What goes on the leaflet:</b> AI turns those notes into notice cards. Priest can Edit, reorder, or delete any card before accepting.</li>
+          <li><b>Guardrail:</b> AI must not invent missing times, addresses, fees, emails, or contact names.</li>
+          <li><b>Draft Spanish copy:</b> Button appears on the right when Bilingual EN/ES layout is active; Spanish is an AI first draft for the priest to review (not certified translation).</li>
+          <li><b>Skip — no announcements:</b> Go on with no notices (handy after Fast-Track). <b>Use this wording</b> saves the right-pane cards and continues to Preview.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/this-sunday/announcements</div>
+          </div>
+          <div class="desk-body">
+            <div class="desk-stepper">
+              <span>4 Hymns</span><span class="on">5 Notes</span><span>6 Preview</span><span>7 Print</span>
+            </div>
+            <div class="desk-main">
+              <b style="font-size:13px">This Sunday · Announcements</b>
+              <div class="grid g2" style="margin-top:10px;gap:10px">
+                <div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafbfe">
+                  <div class="field"><label>Paste rough notebook notes</label></div>
+                  <div style="border:1.5px solid var(--brand);border-radius:8px;padding:10px 12px;min-height:150px;background:#fff;font-size:12.5px;line-height:1.55;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);position:relative">
+                    vestry tues 7pm library<br>
+                    youth apple picking sat 9am<br>
+                    soup kitchen volunteers needed<br>
+                    feeding of the hungry<span style="display:inline-block;width:1.5px;height:13px;background:var(--brand);margin-left:1px;vertical-align:text-bottom;animation:none"></span>
+                  </div>
+                  <p style="font-size:11px;color:var(--muted);margin:6px 0 0">Parish types or pastes here — messy notes are fine</p>
+                  <div class="btn primary sm" style="margin-top:10px">Polish my notes with AI</div>
+                </div>
+                <div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:#fff">
+                  <div class="field"><label>What goes on the leaflet</label></div>
+                  <p style="font-size:11px;color:var(--muted);margin:-2px 0 8px">AI-polished cards · edit before print</p>
+                  <div class="sec-card">
+                    <p style="margin:0"><b>Vestry Meeting</b><br>Tuesday, Nov 3, 7:00 p.m., parish library.</p>
+                    <div class="btnrow" style="margin-top:6px"><span class="btn ghost sm">Edit</span></div>
+                  </div>
+                  <div class="sec-card">
+                    <p style="margin:0"><b>Youth Apple Picking</b><br>Saturday, Nov 7, 9:00 a.m. Meet at church.</p>
+                    <div class="btnrow" style="margin-top:6px"><span class="btn ghost sm">Edit</span></div>
+                  </div>
+                  <div class="sec-card">
+                    <p style="margin:0"><b>Soup Kitchen Volunteers</b><br>Join us in serving our neighbors…</p>
+                    <div class="btnrow" style="margin-top:6px"><span class="btn ghost sm">Edit</span></div>
+                  </div>
+                  <div class="btn ghost sm" style="margin-top:4px">Draft Spanish copy</div>
+                  <p style="font-size:10.5px;color:var(--muted);margin:6px 0 0">Shown when Bilingual EN/ES layout is active</p>
+                </div>
+              </div>
+              <p style="font-size:11.5px;color:var(--muted);margin:10px 0 0">Tip: Only include public notices approved for printing.</p>
+              <div class="btnrow">
+                <span class="btn ghost sm">← Back</span>
+                <span class="btn ghost sm">Skip — no announcements</span>
+                <span class="btn primary sm">Use this wording →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mockcap">Step 5 · left = notes editor · right = leaflet wording (Scope-Lock wireframe)</p>
+      </div>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="jstep reverse" id="step6">
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/this-sunday/preview</div>
+          </div>
+          <div class="desk-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:#fafbfe;font-size:12px">
+              <b>Step 6: Preview &amp; Approve</b>
+              <span class="tag gold">Draft</span>
+            </div>
+            <div style="padding:8px 14px;border-bottom:1px solid var(--line);font-size:11.5px;color:var(--ink-soft);display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+              <span>Template: <b>Standard</b> | Compact | Bilingual EN/ES</span>
+              <span>Font: S | <b>M</b> | L</span>
+            </div>
+            <div class="split">
+              <div class="split-left">
+                <div class="sec-card">
+                  <h6>1. Readings &amp; prayer</h6>
+                  <p>All Saints' Day (NRSV) · <a href="#step6">Edit text</a> · <a href="#step6">Change day</a></p>
+                </div>
+                <div class="sec-card">
+                  <h6>2. Cover image</h6>
+                  <p>[Thumb] · <a href="#step6">Change cover</a></p>
+                </div>
+                <div class="sec-card">
+                  <h6>3. Songs (2 added)</h6>
+                  <p>#287 · 293.pdf · <a href="#step6">Edit songs</a></p>
+                </div>
+                <div class="sec-card">
+                  <h6>4. Announcements</h6>
+                  <p>Vestry Tue 7:00 p.m.…</p>
+                </div>
+                <div class="btn green block sm" style="margin-top:8px">Approve for Print</div>
+              </div>
+              <div class="split-right">
+                <div class="leaflet">
+                  <div class="leaflet-cover">
+                    <div class="season">White / Gold</div>
+                    <h6>All Saints' Day</h6>
+                    <p>Sunday, November 1, 2026 · St. Mark's</p>
+                  </div>
+                  <div class="leaflet-body">
+                    <h6>The Collect</h6>
+                    <p>Almighty God, you have knit together your elect…</p>
+                    <h6>Readings (NRSV)</h6>
+                    <p>Rev 7:9-17 · Ps 34 · 1 Jn 3:1-3 · Mt 5:1-12</p>
+                  </div>
+                  <div class="leaflet-foot">ONE LICENSE #A-700000 · AI was used in the creation of this bulletin.</div>
+                </div>
+                <p style="text-align:center;font-size:11px;color:var(--muted);margin:8px 0 0">‹ Prev · Page 1 of 5 · Next ›</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mockcap">Step 6 · split-screen preview + approval gate</p>
+      </div>
+      <div class="jcopy">
+        <div class="step-badge">Step 6 · QC gate</div>
+        <h3 style="margin-top:0">Split-screen Preview &amp; Approval</h3>
+        <p>Single quality-control screen before printing — catch typos and approve. Phase 1 is fine if the booklet runs past 4 pages; no Tight Fit / force-to-4-pages step.</p>
+        <ul class="clean">
+          <li><b>Toolbar:</b> Switch Standard / Compact / Bilingual without losing work. Font S/M/L for readable type size.</li>
+          <li><b>Left pane:</b> Four section cards; jump back to Cover or Hymns if needed. Fast-Track banner confirms what was pre-filled.</li>
+          <li><b>Right pane:</b> Live booklet pages with auto legal footers and page prev/next (page count follows content).</li>
+          <li><b>Approve for Print:</b> Warns only when something required is missing (OneLicense # after a licensed PDF upload, unapproved AI cover, or missing Spanish readings on Bilingual). Locks an approved copy and builds both 300 DPI PDFs, then goes to Print.</li>
+          <li><b>Print protection:</b> Print PDFs are only available after approval. Any edit after approval returns the leaflet to Draft until approved again.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- STEP 7 -->
+    <div class="jstep" id="step7">
+      <div class="jcopy">
+        <div class="step-badge">Step 7 · Export</div>
+        <h3 style="margin-top:0">Print-Ready PDF Export &amp; Archive</h3>
+        <p>Archived on the Approved This Cycle shelf — ready for the office copier and the parish website.</p>
+        <ul class="clean">
+          <li><b>Download Print-Ready PDF:</b> 300 DPI duplex booklet, matched to your Week 0 sample copier layout.</li>
+          <li><b>Download Reading PDF:</b> Sequential pages for the website or emailing homebound members (same content; page count as printed).</li>
+          <li><b>Reopen draft to edit:</b> Confirms that editing resets Approved status; returns to Preview as Draft.</li>
+          <li><b>Done:</b> Back to the Leaflets shelf under Approved This Cycle.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/this-sunday/print</div>
+          </div>
+          <div class="desk-body">
+            <div class="desk-navrow">
+              <span>Chat</span><span>Preview</span><span class="on">Print PDF</span>
+            </div>
+            <div class="desk-main">
+              <div style="background:var(--brand-2-soft);border:1px solid #c9e9e0;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;color:#0c5c4f">
+                <b>✓ Approved</b> · All Saints' Day · Sunday, November 1, 2026<br>
+                <span style="font-size:11.5px">Approved Wed, Oct 28 at 9:24 AM · Saved to Approved Leaflets Shelf</span>
+              </div>
+              <div class="grid g2" style="gap:10px">
+                <div class="card" style="padding:14px;box-shadow:none">
+                  <h4 style="margin:0 0 10px">Ready to print &amp; share</h4>
+                  <div class="btn primary block sm" style="margin-bottom:8px">Download Print-Ready PDF<br><span style="font-weight:500;opacity:.85;font-size:11px">300 DPI · Duplex booklet</span></div>
+                  <div class="btn ghost block sm">Download Reading PDF<br><span style="font-weight:500;font-size:11px">Sequential pages (1,2,3,4)</span></div>
+                </div>
+                <div class="card" style="padding:14px;box-shadow:none">
+                  <h4 style="margin:0 0 8px">Final summary</h4>
+                  <ul class="clean" style="margin:0">
+                    <li>Letter duplex · page count as needed</li>
+                    <li>300 DPI · Template: Standard</li>
+                    <li>Readings: Yr A NRSV</li>
+                    <li>Hymns: 2 PD + 2 Licensed</li>
+                    <li>Announcements: 3 notices</li>
+                  </ul>
+                  <div class="note-box" style="margin-top:8px">
+                    <b>Mandatory footers verified</b><br>
+                    ✓ ONE LICENSE #A-700000<br>
+                    ✓ AI was used in the creation of bulletin.
+                  </div>
+                </div>
+              </div>
+              <div class="btnrow">
+                <span class="btn ghost sm">← Reopen draft to edit</span>
+                <span class="btn primary sm">Done · Back to Leaflets Shelf</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mockcap">Step 7 · dual PDF download + footer verification</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="bilingual">
+  <div class="wrap">
+    <div class="kicker">After Section 2 · Print layouts</div>
+    <h2>Bilingual EN/ES booklet</h2>
+    <p class="lede">App UI stays English. Optional Bilingual template (Step 1 or 6) prints spoken/read text EN left / ES right; songs print as-is. Three layouts from Week 0 samples: Standard Classic, Compact, Bilingual (one sample must be a real bilingual bulletin).</p>
+    <div class="callout soft" style="margin:16px 0 0">
+      <b>See the three layouts live:</b>
+      <a href="bulletin_full_template_explorer_standalone.html" target="_blank" rel="noopener">Open Full Bulletin Template Explorer</a>
+      — same All Saints’ Day data switched between Standard Classic, Compact Booklet, and Bilingual EN/ES (St. Paul in the Desert example). Color badges show which parts come from Steps 2–5 vs fixed template text.
+    </div>
+    <div class="tablewrap" style="margin-top:16px">
+      <table>
+        <thead>
+          <tr><th>Section</th><th>Side-by-side?</th><th>Handling</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Title &amp; date</b></td>
+            <td><span class="tag green">Yes</span></td>
+            <td>From RCL DB (e.g. All Saints’ / Día de Todos los Santos)</td>
+          </tr>
+          <tr>
+            <td><b>Fixed ceremony (~70%)</b></td>
+            <td><span class="tag green">Yes</span></td>
+            <td>Baked into Bilingual template from Week 0 sample</td>
+          </tr>
+          <tr>
+            <td><b>Readings / Psalm / Collect</b></td>
+            <td><span class="tag green">Yes</span></td>
+            <td>NRSV left · Spanish Bible right — auto-loaded</td>
+          </tr>
+          <tr>
+            <td><b>Announcements</b></td>
+            <td><span class="tag green">Yes</span></td>
+            <td>Optional Draft Spanish + human edit</td>
+          </tr>
+          <tr>
+            <td><b>Cover &amp; songs</b></td>
+            <td>Unchanged</td>
+            <td>Same artwork; hymns printed as-is (PD or OneLicense PDF)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="admin">
+  <div class="wrap">
+    <div class="kicker">Section 3 · Part 2 — Lorenzo super-admin</div>
+    <h2>Owner console</h2>
+    <p class="lede">A lightweight console for you to manage parishes, unlock codes, AI spend, and calendar accuracy — without waiting on developers for day-to-day operations.</p>
+    <div class="callout soft" style="margin:14px 0 20px">
+      <b>Admin login:</b> Your own owner email and password (with Forgot Password). Parish office logins cannot open the owner console.
+    </div>
+
+    <!-- Admin 1 -->
+    <div class="jstep" id="admin1">
+      <div class="jcopy">
+        <div class="step-badge">Admin · Parishes</div>
+        <h3 style="margin-top:0">Owner Dashboard &amp; Parishes Directory</h3>
+        <p>Parishes directory and owner dashboard.</p>
+        <ul class="clean">
+          <li><b>Edit / Manage Parish drawer:</b> Church Name, Track, OneLicense #, approved leaflet count. Actions: Send a gift code / Revoke AI access (locks covers again until a new code is redeemed); Send Password Reset Link; Suspend/Reactivate (suspended offices cannot sign in and see your support contact; approved archives stay saved).</li>
+          <li><b>+ Invite Parish:</b> Pre-creates account and sends a Set Password email. AI covers stay locked until the parish redeems a gift code.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/admin/parishes</div>
+          </div>
+          <div class="desk-body">
+            <div class="desk-navrow">
+              <span style="font-weight:700;color:var(--ink)">[ADMIN] Owner Console</span>
+              <span class="right">Lorenzo · Out</span>
+            </div>
+            <div class="desk-navrow">
+              <span class="on">Parishes</span><span>Gift Codes</span><span>AI Usage &amp; Key</span><span>EN/ES Calendar Checker</span>
+            </div>
+            <div class="desk-main">
+              <div class="kpi">
+                <div><b>14</b><span>Active parishes</span></div>
+                <div><b>9</b><span>Approved this wk</span></div>
+                <div><b>42</b><span>AI covers this mo</span></div>
+                <div><b>$4.80</b><span>Est. OpenAI spend</span></div>
+              </div>
+              <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+                <div class="boxish" style="flex:1;min-width:140px">Search: St. Mark's</div>
+                <div class="boxish">Filter: All ▾</div>
+                <span class="btn primary sm">+ Invite Parish</span>
+              </div>
+              <table class="admin-table">
+                <thead><tr><th>Parish</th><th>Email</th><th>AI covers</th><th>PDF</th></tr></thead>
+                <tbody>
+                  <tr><td>St. Mark's Episcopal</td><td>office@stmarks.org</td><td><span class="tag green">Unlocked</span> LORENZO-GIFT</td><td>Nov 1 · Edit</td></tr>
+                  <tr><td>Grace Parish</td><td>admin@grace.org</td><td><span class="tag green">Unlocked</span> JAN-PILOT</td><td>Oct 25 · Edit</td></tr>
+                  <tr><td>St. Luke's Chapel</td><td>rectory@stluke.org</td><td><span class="tag gold">Locked</span> Free only</td><td>Draft · Edit</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p class="mockcap">Admin Screen 1 · Parishes directory</p>
+      </div>
+    </div>
+
+    <!-- Admin 2 -->
+    <div class="jstep reverse" id="admin2">
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/admin/gift-codes</div>
+          </div>
+          <div class="desk-body">
+            <div class="desk-navrow">
+              <span>Parishes</span><span class="on">Gift Codes</span><span>AI Usage &amp; Key</span><span>EN/ES Calendar Checker</span>
+            </div>
+            <div class="desk-main">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <b style="font-size:13px">Gift / Unlock codes</b>
+                <span class="btn primary sm">+ Create Code</span>
+              </div>
+              <table class="admin-table">
+                <thead><tr><th>Code</th><th>Uses</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                  <tr><td><b>LORENZO-GIFT</b></td><td>8 / 25</td><td>2027-03-31</td><td><span class="tag green">Active</span></td><td>Users · Off</td></tr>
+                  <tr><td><b>JAN-PILOT</b></td><td>10 / 10</td><td>2027-01-31</td><td><span class="tag gold">Maxed</span></td><td>Users</td></tr>
+                  <tr><td><b>ADVENT-FREE</b></td><td>0 / 50</td><td>2026-12-25</td><td><span class="tag out">Paused</span></td><td>On · Arch</td></tr>
+                </tbody>
+              </table>
+              <div class="note-box" style="border-color:#f0e2bd;background:var(--gold-soft)">
+                <b>Code requests inbox</b> (also emailed to you)<br>
+                · St. Mark's · office@stmarks.org — “Don’t have a code / code not working” — just now<br>
+                <span class="btn primary sm" style="margin-top:8px">Email them LORENZO-GIFT</span>
+              </div>
+              <div class="note-box" style="margin-top:8px">
+                <b>Recent AI cover unlock log</b><br>
+                · St. Mark's Episcopal — Redeemed LORENZO-GIFT — Nov 28, 2026<br>
+                · Grace Parish — Redeemed JAN-PILOT — Nov 29, 2026
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mockcap">Admin Screen 2 · Gift codes + parish code requests</p>
+      </div>
+      <div class="jcopy">
+        <div class="step-badge">Admin · Gift codes</div>
+        <h3 style="margin-top:0">Gift Codes &amp; AI Cover Access</h3>
+        <p>AI covers always require a gift code. You create codes here; parishes redeem them in the app — no unlock without a code.</p>
+        <ul class="clean">
+          <li><b>+ Create Code:</b> Code string (auto-uppercased), Max Parishes (or unlimited), Expiry, Internal Note. Immediately ready for parish redemption.</li>
+          <li><b>Code requests:</b> When a parish taps Request code from Lorenzo, you get an email and it appears here so you can send them a gift code to redeem.</li>
+          <li><b>Off / On:</b> Pauses new redemptions without revoking parishes that already redeemed.</li>
+          <li><b>Users:</b> Lists every parish that redeemed the code + timestamps.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Admin 3 -->
+    <div class="jstep" id="admin3">
+      <div class="jcopy">
+        <div class="step-badge">Admin · AI usage</div>
+        <h3 style="margin-top:0">OpenAI API Key, Usage &amp; Cost Guardrails</h3>
+        <p>Your OpenAI key, usage, and spend guardrails.</p>
+        <ul class="clean">
+          <li><b>Update Key / Test API:</b> Store and rotate your key securely (never shown to parish browsers); test that it works without a redeploy.</li>
+          <li><b>Save Caps:</b> Weekly per-parish limits and a monthly dollar ceiling. At 80% you get an email alert; at 100% AI generation pauses until you raise the cap.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/admin/ai-usage</div>
+          </div>
+          <div class="desk-body">
+            <div class="desk-navrow">
+              <span>Parishes</span><span>Gift Codes</span><span class="on">AI Usage &amp; Key</span><span>EN/ES Calendar Checker</span>
+            </div>
+            <div class="desk-main">
+              <b style="font-size:13px">OpenAI API configuration</b>
+              <div class="field" style="margin-top:8px"><label>API key</label><div class="boxish">•••••••••••••••••••• · Update Key · Test API</div></div>
+              <div class="fieldrow">
+                <div class="field half"><label>Image model</label><div class="boxish">Cover image model ▾</div></div>
+                <div class="field half"><label>Text model</label><div class="boxish">Notice polish model ▾</div></div>
+              </div>
+              <b style="font-size:13px">Safety caps</b>
+              <div class="field"><label>Max AI cover generations / parish / week</label><div class="boxish">5</div></div>
+              <div class="field"><label>Monthly global hard cap (USD)</label><div class="boxish">50 (Auto-pauses AI)</div></div>
+              <div class="field"><label>Soft alert email at 80% monthly cap</label><div class="boxish">lorenzo@… · Save</div></div>
+              <div class="note-box">Usage this month (Nov 2026): Total AI Covers 42 · Notice Polishes 118 · Est. Cost $4.80<br>
+              St. Mark's 2/6 covers · Holy Trinity 5/12 covers <span class="tag gold">CAP</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="mockcap">Admin Screen 3 · key + spend guardrails</p>
+      </div>
+    </div>
+
+    <!-- Admin 4 -->
+    <div class="jstep reverse" id="admin4">
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/admin/system</div>
+          </div>
+          <div class="desk-body">
+            <div class="desk-navrow">
+              <span>Parishes</span><span>Gift Codes</span><span>AI Usage &amp; Key</span><span class="on">EN/ES Calendar Checker</span>
+            </div>
+            <div class="desk-main">
+              <b style="font-size:13px">Check any Sunday (pre-pilot EN + ES accuracy)</b>
+              <div class="fieldrow" style="margin-top:10px">
+                <div class="field half"><label>Pick any date</label><div class="boxish">2026-11-01</div></div>
+                <div class="field half"><label>Track</label><div class="boxish">Track 2 ▾ · Check Date</div></div>
+              </div>
+              <div class="card" style="padding:14px;box-shadow:none;margin-top:4px">
+                <p style="margin:0 0 8px;font-size:13px"><b>→ Year A · Fork detected:</b> All Saints' Day OR Proper 26 (Track 2)</p>
+                <p style="margin:0 0 8px;font-size:12.5px;color:var(--ink-soft)">Liturgical color: White / Gold (Feast) · Green (Proper 26)</p>
+                <p style="margin:0 0 4px;font-size:12.5px"><b>EN (NRSV + BCP):</b> Rev 7:9-17 · Ps 34 · 1 Jn 3:1-3 · Mt 5:1-12</p>
+                <p style="margin:0 0 8px;font-size:12.5px"><b>ES (DHH + LOC):</b> Apoc 7:9-17 · Sal 34 · 1 Jn 3:1-3 · Mt 5:1-12</p>
+                <span class="tag green">OK · EN + ES readings, Psalm &amp; Collect loaded</span>
+              </div>
+              <div class="btn ghost sm" style="margin-top:10px">Show any Sundays missing Spanish text</div>
+            </div>
+          </div>
+        </div>
+        <p class="mockcap">Admin Screen 4 · EN/ES calendar checker</p>
+      </div>
+      <div class="jcopy">
+        <div class="step-badge">Admin · Calendar</div>
+        <h3 style="margin-top:0">EN/ES Calendar Checker</h3>
+        <p>Spot-check any Sunday across Years A, B, and C before January pilots go live.</p>
+        <ul class="clean">
+          <li><b>Check Date:</b> Confirm year, season, color, Feast vs Proper fork, Collect, Psalm, and readings side-by-side in English (NRSV + BCP) and Spanish (Dios Habla Hoy + El Libro de Oración Común).</li>
+          <li><b>Completeness audit:</b> One click to list any Sunday or feast still missing Spanish text.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="week0">
+  <div class="wrap">
+    <div class="kicker">Before we begin</div>
+    <h2>A few Week 0 items from you</h2>
+    <p class="lede">To style the first templates from your own leaflets and keep scripture and music accurate, we would be grateful for the following when you are ready. Once these are in hand, the 8-week build can start cleanly toward January / Q1 pilots.</p>
+    <div class="card" style="margin-top:18px">
+      <ul class="clean check">
+        <li><b>4 to 6 real sample bulletin PDFs</b> (Ordinary-Time Sunday, Feast Sunday, Advent or closed season, a Bilingual EN/ES example if you have one, and any layouts you prefer as default)</li>
+        <li><b>1 to 2 public-domain church music library URLs</b> for the free hymn catalog</li>
+        <li><b>Your announcement-writing guide</b> so AI notice polish matches your parish voice</li>
+        <li><b>OpenAI API key</b>, plus licensed <b>NRSV (English)</b> and <b>Dios Habla Hoy</b> &amp; <b>El Libro de Oración Común (Spanish)</b> text sources for the lectionary database</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <b>Church Communications Agent</b> · Scope-Lock v2 · $6k / 8 wks · Jan–Q1 · Lorenzo
+  </div>
+</footer>
+
+</body>
+</html>

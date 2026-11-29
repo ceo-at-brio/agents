@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Church Bulletin Full Template Explorer — Real St. Paul's Example</title>
+  <style>
+    :root {
+      --background: #f3f4f6;
+      --foreground: #111827;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --muted-foreground: #6b7280;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --warning: #d97706;
+    }
+
+    [data-theme="dark"] {
+      --background: #0f172a;
+      --foreground: #f1f5f9;
+      --card: #1e293b;
+      --border: #334155;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --warning: #f59e0b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    p { margin: 0; }
+    h1 { margin: 0; }
+    button { font-family: inherit; border: none; background: transparent; color: inherit; }
+
+    /* Header & Layout */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .container {
+      max-width: 1152px;
+      margin: 0 auto;
+    }
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--foreground);
+    }
+    .header-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin-top: 2px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab-group {
+      display: inline-flex;
+      border-radius: 8px;
+      padding: 2px;
+      background: var(--background);
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, opacity 0.15s;
+      color: var(--foreground);
+    }
+    .tab-btn:hover { opacity: 0.85; }
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      opacity: 1;
+    }
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      color: var(--foreground);
+    }
+    .toggle-pill input {
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Main 2-column grid */
+    .main-grid {
+      max-width: 1152px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 4fr 8fr;
+      }
+      .sidebar {
+        position: sticky;
+        top: 80px;
+      }
+    }
+
+    /* Cards */
+    .sidebar { display: flex; flex-direction: column; gap: 16px; }
+    .card {
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 16px;
+    }
+    .card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .meta-title { font-size: 14px; font-weight: 700; color: var(--foreground); }
+    .meta-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--primary);
+      color: var(--primary-foreground);
+      white-space: nowrap;
+    }
+    .meta-desc {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+    .meta-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    .stat-box {
+      border-radius: 8px;
+      background: var(--background);
+      border: 1px solid var(--border);
+      padding: 8px;
+    }
+    .stat-label { color: var(--muted-foreground); }
+    .stat-val { font-weight: 600; margin-top: 2px; }
+    .flow-box {
+      margin-top: 12px;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.55;
+      background: var(--background);
+      border: 1px solid var(--border);
+      color: var(--foreground);
+    }
+    .flow-box.warning { border-color: var(--warning); }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted-foreground);
+      margin-bottom: 8px;
+    }
+    .legend-list { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .swatch { width: 12px; height: 12px; border-radius: 2px; flex-shrink: 0; }
+
+    .jump-nav { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+    .jump-nav a {
+      display: block;
+      padding: 6px 8px;
+      border-radius: 6px;
+      color: var(--foreground);
+      transition: background 0.15s;
+    }
+    .jump-nav a:hover { background: var(--background); }
+
+    /* Booklet Pages */
+    .booklet-list { display: flex; flex-direction: column; gap: 20px; }
+    .paper-page {
+      background: #ffffff;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+      scroll-margin-top: 84px;
+    }
+    .paper-pad-std { padding: 24px; font-size: 14px; line-height: 1.6; }
+    .paper-pad-cmp { padding: 16px; font-size: 12px; line-height: 1.45; }
+    .serif-booklet { font-family: Georgia, "Times New Roman", serif; }
+    .sans-booklet  { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+    .stack-sm > * + * { margin-top: 8px; }
+    .stack-md > * + * { margin-top: 12px; }
+    .stack-lg > * + * { margin-top: 16px; }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #9ca3af;
+      border-bottom: 1px solid #f3f4f6;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    /* Compact Cover Banner */
+    .compact-banner {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-radius: 11px 11px 0 0;
+    }
+    .compact-thumb {
+      width: 112px;
+      height: 96px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      flex-shrink: 0;
+    }
+    .compact-note {
+      padding: 10px 20px;
+      background: #f8fafc;
+      border-top: 1px solid #e5e7eb;
+      border-radius: 0 0 11px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    /* Bilingual 2-column grid */
+    .bi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 768px) {
+      .bi-grid { grid-template-columns: 1fr 1fr; }
+      .bi-left { padding-right: 12px; border-right: 1px solid #e5e7eb; }
+    }
+    .lang-en { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; margin-bottom: 4px; }
+    .lang-es { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #0369a1; margin-bottom: 4px; }
+
+    /* Booklet inner helpers */
+    .text-center { text-align: center; }
+    .text-left { text-align: left; }
+    .flex-between { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .cover-art-frame {
+      width: 224px;
+      height: 176px;
+      border-radius: 4px;
+      border: 1px solid #d1d5db;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      margin: 4px auto;
+    }
+    .inset-box {
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 6px 10px;
+      background: #f9fafb;
+    }
+    .divider-top { border-top: 1px solid #e5e7eb; padding-top: 8px; }
+    .lords-prayer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .lords-prayer-left { padding-right: 8px; border-right: 1px solid #e5e7eb; }
+    .dir-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      font-size: 12px;
+      text-align: left;
+    }
+    @media (min-width: 768px) {
+      .dir-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .dir-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 10px;
+    }
+    .qr-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 4px;
+      border: 1px solid #9ca3af;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #374151;
+      flex-shrink: 0;
+    }
+
+    /* Typography helpers inside booklet */
+    .t-xs { font-size: 12px; }
+    .t-sm { font-size: 14px; }
+    .t-base { font-size: 16px; }
+    .t-lg { font-size: 18px; }
+    .t-xl { font-size: 20px; }
+    .fw-bold { font-weight: 700; }
+    .fw-semi { font-weight: 600; }
+    .fw-norm { font-weight: 400; }
+    .italic { font-style: italic; }
+    .c-900 { color: #111827; }
+    .c-800 { color: #1f2937; }
+    .c-700 { color: #374151; }
+    .c-600 { color: #4b5563; }
+    .c-500 { color: #6b7280; }
+    .c-sky { color: #0369a1; }
+    .c-brand { color: #0284c7; }
+
+    /* Origin highlight borders (toggled via JS) */
+    .origin-block { padding: 6px 8px 6px 12px; border-radius: 4px; }
+    .origin-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .show-origins .origin-fixed  { border-left: 4px solid #9ca3af; background: rgba(156, 163, 175, 0.08); }
+    .show-origins .origin-step2  { border-left: 4px solid #2563eb; background: rgba(37, 99, 235, 0.07); }
+    .show-origins .origin-step3  { border-left: 4px solid #9333ea; background: rgba(147, 51, 234, 0.07); }
+    .show-origins .origin-step4  { border-left: 4px solid #16a34a; background: rgba(22, 163, 74, 0.07); }
+    .show-origins .origin-step5  { border-left: 4px solid #ea580c; background: rgba(234, 88, 12, 0.08); }
+    .show-origins .origin-footer { border-left: 4px solid #dc2626; background: rgba(220, 38, 38, 0.08); }
+    .hide-origins .origin-pill   { display: none !important; }
+    .hide-origins .origin-block  { border-left: none !important; background: transparent !important; padding-left: 0 !important; padding-right: 0 !important; }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Toolbar -->
+  <header class="top-header">
+    <div class="container header-inner">
+      <div>
+        <h1 class="header-title">
+          Full Bulletin Template Explorer — Real Example (St. Paul in the Desert · Nov 1, 2026)
+        </h1>
+        <p class="header-sub">
+          Every single section of Lorenzo's real 16-page All Saints' Day PDF — switch templates to see how the exact same data transforms.
+        </p>
+      </div>
+
+      <div class="controls">
+        <!-- Template Switcher -->
+        <div class="tab-group">
+          <button id="tab-standard" class="tab-btn active" onclick="setTemplate('standard')">
+            1. Standard Classic
+          </button>
+          <button id="tab-compact" class="tab-btn" onclick="setTemplate('compact')">
+            2. Compact Booklet
+          </button>
+          <button id="tab-bilingual" class="tab-btn" onclick="setTemplate('bilingual')">
+            3. Bilingual EN / ES
+          </button>
+        </div>
+
+        <!-- Origin Badges Toggle -->
+        <label class="toggle-pill">
+          <input id="toggle-origins" type="checkbox" checked onchange="toggleOrigins()" />
+          <span>Highlight Data Sources</span>
+        </label>
+
+        <!-- Theme Toggle -->
+        <button id="theme-btn" class="toggle-pill" onclick="toggleTheme()" title="Switch Light / Dark UI">
+          Dark UI
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <div class="main-grid">
+    <!-- Left Sticky Sidebar -->
+    <aside class="sidebar">
+      <!-- Active Template Summary Card -->
+      <div class="card">
+        <div class="card-row">
+          <span id="meta-name" class="meta-title">Standard Classic</span>
+          <span id="meta-pages" class="meta-badge">16 Pages</span>
+        </div>
+        <p id="meta-desc" class="meta-desc"></p>
+
+        <div class="meta-stats">
+          <div class="stat-box">
+            <div class="stat-label">Layout Style</div>
+            <div id="meta-style" class="stat-val">1-Col · 11pt Serif</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Folded Sheets</div>
+            <div id="meta-sheets" class="stat-val">4 Folded Sheets</div>
+          </div>
+        </div>
+
+        <div id="meta-flow-box" class="flow-box"></div>
+      </div>
+
+      <!-- Color Legend -->
+      <div class="card">
+        <div class="section-label">Where Each Section Comes From</div>
+        <div class="legend-list">
+          <div class="legend-item">
+            <span class="swatch" style="background:#9ca3af"></span>
+            <span><strong>Fixed Template (~70%):</strong> Saved once in Settings / Master Template</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#2563eb"></span>
+            <span><strong>Step 2 (Auto RCL DB):</strong> Readings, Psalm &amp; Collect</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#9333ea"></span>
+            <span><strong>Step 3 (Cover):</strong> Upload, Past Gallery, or AI Cover</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#16a34a"></span>
+            <span><strong>Step 4 (Songs):</strong> Free Library or OneLicense PDF <em>(printed as-is)</em></span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#ea580c"></span>
+            <span><strong>Step 5 (Announcements):</strong> Rough notes → AI polished</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch" style="background:#dc2626"></span>
+            <span><strong>Auto Legal Footers:</strong> Code-enforced before print</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Jump Navigation across all 8 Sections -->
+      <div class="card">
+        <div class="section-label">All 8 Booklet Sections (Jump To)</div>
+        <nav class="jump-nav">
+          <a href="#sec-1">1. Front Cover (Cover Art + Parish Branding)</a>
+          <a href="#sec-2">2. Welcome, Entrance Hymn #287 &amp; Gloria</a>
+          <a href="#sec-3">3. Collect &amp; Bible Readings (Rev 7, Ps 34, 1 Jn 3)</a>
+          <a href="#sec-4">4. Sequence Hymn #279 &amp; Gospel (Mt 5)</a>
+          <a href="#sec-5">5. Prayers, Peace &amp; Presentation Doxology</a>
+          <a href="#sec-6">6. Holy Communion, Sanctus &amp; Lord's Prayer</a>
+          <a href="#sec-7">7. Communion Hymn #232 &amp; Weekly Notices</a>
+          <a href="#sec-8">8. Back Cover, Directory &amp; Legal Footers</a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Right Main Pane: Live Rendered Full Booklet -->
+    <main id="booklet-container" class="booklet-list show-origins"></main>
+  </div>
+
+  <script>
+    let currentTemplate = 'standard';
+
+    const coverArtSvg = `
+      <svg viewBox="0 0 240 190" style="width:100%;height:100%;display:block" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="paintBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#dc2626"/>
+            <stop offset="45%" stop-color="#9a3412"/>
+            <stop offset="100%" stop-color="#581c87"/>
+          </linearGradient>
+        </defs>
+        <rect width="240" height="190" fill="url(#paintBg)"/>
+        <circle cx="184" cy="44" r="30" fill="#fde047" opacity="0.88"/>
+        <circle cx="184" cy="44" r="19" fill="#fef9c3"/>
+        <g opacity="0.93">
+          <circle cx="38" cy="72" r="14" fill="#fde68a"/><rect x="27" y="86" width="22" height="104" rx="9" fill="#16a34a"/>
+          <circle cx="72" cy="86" r="14" fill="#fef08a"/><rect x="61" y="100" width="22" height="90" rx="9" fill="#0284c7"/>
+          <circle cx="106" cy="70" r="14" fill="#fde68a"/><rect x="95" y="84" width="22" height="106" rx="9" fill="#2563eb"/>
+          <circle cx="142" cy="92" r="13" fill="#fef08a"/><rect x="131" y="105" width="22" height="85" rx="9" fill="#15803d"/>
+          <circle cx="176" cy="82" r="13" fill="#fde68a"/><rect x="165" y="95" width="22" height="95" rx="9" fill="#0d9488"/>
+          <circle cx="208" cy="94" r="12" fill="#fef08a"/><rect x="198" y="106" width="20" height="84" rx="8" fill="#16a34a"/>
+        </g>
+      </svg>`;
+
+    function staffSvg(lyricLine1, lyricLine2, compact) {
+      const h = compact ? 42 : 56;
+      return `
+        <svg viewBox="0 0 540 ${h}" style="width:100%;display:block;margin:4px 0" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#4b5563" stroke-width="0.9">
+            <line x1="10" y1="8" x2="530" y2="8"/>
+            <line x1="10" y1="13" x2="530" y2="13"/>
+            <line x1="10" y1="18" x2="530" y2="18"/>
+            <line x1="10" y1="23" x2="530" y2="23"/>
+            <line x1="10" y1="28" x2="530" y2="28"/>
+            <line x1="10" y1="8" x2="10" y2="28"/>
+            <line x1="145" y1="8" x2="145" y2="28"/>
+            <line x1="285" y1="8" x2="285" y2="28"/>
+            <line x1="415" y1="8" x2="415" y2="28"/>
+            <line x1="530" y1="8" x2="530" y2="28" stroke-width="1.8"/>
+          </g>
+          <text x="14" y="25" font-size="20" fill="#111827" font-family="Georgia,serif">𝄞</text>
+          <g fill="#111827">
+            <ellipse cx="56" cy="23" rx="4.5" ry="3.2"/><line x1="60" y1="23" x2="60" y2="6" stroke="#111827" stroke-width="1.1"/>
+            <ellipse cx="96" cy="18" rx="4.5" ry="3.2"/><line x1="100" y1="18" x2="100" y2="3" stroke="#111827" stroke-width="1.1"/>
+            <ellipse cx="126" cy="13" rx="4.5" ry="3.2" fill="none" stroke="#111827" stroke-width="1.3"/>
+            <ellipse cx="176" cy="18" rx="4.5" ry="3.2"/><line x1="180" y1="18" x2="180" y2="3" stroke="#111827" stroke-width="1.1"/>
+            <ellipse cx="218" cy="23" rx="4.5" ry="3.2"/><line x1="222" y1="23" x2="222" y2="6" stroke="#111827" stroke-width="1.1"/>
+            <ellipse cx="256" cy="16" rx="4.5" ry="3.2" fill="none" stroke="#111827" stroke-width="1.3"/>
+            <ellipse cx="316" cy="13" rx="4.5" ry="3.2"/><line x1="320" y1="13" x2="320" y2="29" stroke="#111827" stroke-width="1.1"/>
+            <ellipse cx="358" cy="18" rx="4.5" ry="3.2"/><line x1="362" y1="18" x2="362" y2="3" stroke="#111827" stroke-width="1.1"/>
+            <ellipse cx="392" cy="21" rx="4.5" ry="3.2"/>
+            <ellipse cx="445" cy="18" rx="4.5" ry="3.2" fill="none" stroke="#111827" stroke-width="1.3"/>
+            <ellipse cx="496" cy="23" rx="5.5" ry="3.5" fill="none" stroke="#111827" stroke-width="1.5"/>
+          </g>
+          <text x="42" y="${compact ? 39 : 41}" font-size="${compact ? 9.5 : 10.5}" fill="#1f2937" font-family="Georgia,serif">${lyricLine1}</text>
+          ${!compact && lyricLine2 ? `<text x="42" y="53" font-size="10.5" fill="#4b5563" font-family="Georgia,serif">${lyricLine2}</text>` : ''}
+        </svg>`;
+    }
+
+    function pill(label, color) {
+      return `<span class="origin-pill" style="background:${color}18;color:${color};border:1px solid ${color}55">${label}</span>`;
+    }
+
+    function bilingualBlock(enHtml, esHtml, isBilingual) {
+      if (!isBilingual) return enHtml;
+      return `
+        <div class="bi-grid">
+          <div class="bi-left">
+            <div class="lang-en">English</div>
+            ${enHtml}
+          </div>
+          <div>
+            <div class="lang-es">Español</div>
+            ${esHtml}
+          </div>
+        </div>`;
+    }
+
+    const templateMeta = {
+      standard: {
+        name: "1. Standard Classic (St. Paul's Model)",
+        pages: '16 Pages',
+        style: '1-Col · 11pt Serif',
+        sheets: '4 Folded Sheets',
+        desc: "Modeled directly after Lorenzo's real St. Paul in the Desert sample. Large readable Georgia serif typography, full-page front cover, full sheet music staves, and generous breathing room for older readers.",
+        warning: false,
+        flowHtml: '<strong>Flow Impact (Steps 0–5):</strong> <span class="fw-semi">Zero change.</span> Every screen works identically; only the final PDF styling uses this spacious classic layout.'
+      },
+      compact: {
+        name: '2. Compact Booklet (Paper Saver)',
+        pages: '8 Pages',
+        style: 'Tight · 9.5pt Sans/Serif',
+        sheets: '2 Folded Sheets',
+        desc: 'Built for smaller parishes watching printing/copier costs. Uses a compact banner cover header, tighter margins, denser 9.5pt typography, and compact hymn scaling to cut sheet count in half using the exact same database record.',
+        warning: false,
+        flowHtml: '<strong>Flow Impact (Steps 0–5):</strong> <span class="fw-semi">Zero change.</span> Same data as Standard Classic — switching to Compact in Step 6 immediately shrinks page count with zero re-typing.'
+      },
+      bilingual: {
+        name: '3. Bilingual EN / ES (Side-by-Side)',
+        pages: '20 Pages',
+        style: '2-Col · English | Español',
+        sheets: '5 Folded Sheets',
+        desc: 'Prints all spoken &amp; read text side-by-side (English left, Spanish right) using official Episcopal Spanish liturgy and Spanish Bible readings. Songs stay printed as-is (English, Spanish, or already-bilingual OneLicense PDFs).',
+        warning: true,
+        flowHtml: '<strong>Flow Impact (Only Template That Touches Steps 2 &amp; 5):</strong> Step 2 auto-loads Spanish Bible readings alongside NRSV; Step 5 reveals <strong>[Draft Spanish copy]</strong> for announcements. Step 3 (Cover) &amp; Step 4 (Songs) stay <strong>100% unchanged</strong>.'
+      }
+    };
+
+    function renderBooklet(mode) {
+      const isCompact = mode === 'compact';
+      const isBi = mode === 'bilingual';
+      const fontClass = isCompact ? 'sans-booklet' : 'serif-booklet';
+      const padClass = isCompact ? 'paper-pad-cmp stack-md' : 'paper-pad-std stack-lg';
+      const pageNum = (std, cmp, bi) => isCompact ? cmp : (isBi ? bi : std);
+
+      // SECTION 1: FRONT COVER
+      const sec1 = isCompact ? `
+        <section id="sec-1" class="paper-page ${fontClass}">
+          <div class="compact-banner">
+            <div class="stack-sm">
+              ${pill('Step 2 · Title &amp; Date', '#93c5fd')}
+              <div class="t-lg fw-bold" style="letter-spacing:0.03em">ALL SAINTS' DAY (transferred)</div>
+              <div class="t-xs" style="color:#cbd5e1">The Holy Eucharist: Rite Two · November 1, 2026 · 11:00 A.M.</div>
+              <div class="t-xs fw-semi" style="color:#7dd3fc;padding-top:2px">THE CHURCH OF ST. PAUL IN THE DESERT · Palm Springs, CA</div>
+            </div>
+            <div class="compact-thumb">${coverArtSvg}</div>
+          </div>
+          <div class="compact-note">
+            <span><strong>Compact Cover:</strong> Banner header leaves room to begin the service on Page 1 — saves 1 full page!</span>
+            <span class="mono fw-semi">Page 1</span>
+          </div>
+        </section>` : `
+        <section id="sec-1" class="paper-page ${padClass} ${fontClass} text-center">
+          <div class="page-header">
+            <span>SECTION 1 · FRONT COVER</span>
+            <span class="mono">Page ${pageNum('1 of 16', '1 of 8', '1 of 20')}</span>
+          </div>
+
+          <div class="origin-block origin-step2 text-center">
+            ${pill(isBi ? 'Step 2 · Auto RCL Title &amp; Date (EN + ES)' : 'Step 2 · Auto RCL Title &amp; Date', '#2563eb')}
+            <div class="t-xl fw-bold c-900" style="letter-spacing:0.03em">ALL SAINTS' DAY <span class="t-base fw-norm">(transferred)</span></div>
+            ${isBi ? `<div class="t-lg fw-bold c-sky" style="margin-top:2px">DÍA DE TODOS LOS SANTOS <span class="t-sm fw-norm">(trasladado)</span></div>` : ''}
+            <div class="t-sm fw-semi c-800" style="margin-top:4px">
+              ${isBi ? 'THE HOLY EUCHARIST: RITE TWO · LA SANTA EUCARISTÍA: RITO DOS' : 'THE HOLY EUCHARIST: RITE TWO'}
+            </div>
+            <div class="t-sm fw-semi c-700" style="margin-top:2px">
+              ${isBi ? 'November 1, 2026 · 1 de noviembre de 2026 · 11:00 A.M.' : 'November 1, 2026 · 11:00 A.M.'}
+            </div>
+          </div>
+
+          <div class="origin-block origin-step3 text-center">
+            ${pill('Step 3 · Cover Art (Upload, Past Gallery, or AI Cover)', '#9333ea')}
+            <div class="cover-art-frame">${coverArtSvg}</div>
+            <div class="t-xs c-500" style="margin-top:4px">“All Saints” by Ronald Raab (optional caption)</div>
+          </div>
+
+          <div class="origin-block origin-fixed">
+            ${pill('Fixed Template · Saved Once in Parish Settings', '#6b7280')}
+            <div class="t-base fw-bold c-brand" style="letter-spacing:0.03em">THE CHURCH OF ST. PAUL IN THE DESERT</div>
+            <div class="t-xs fw-semi c-800">125 West El Alameda · Palm Springs, CA 92262 · 760.320.7488 · stpauldesert.church</div>
+            <div class="t-xs c-500" style="margin-top:2px">Facebook (@stpaulinthedesert) · Instagram (@stpauls_palmsprings)</div>
+          </div>
+        </section>`;
+
+      // SECTION 2: WELCOME, ENTRANCE HYMN #287, GLORIA S 278
+      const sec2 = `
+        <section id="sec-2" class="paper-page ${padClass} ${fontClass}">
+          <div class="page-header">
+            <span>SECTION 2 · WELCOME, OPENING HYMN &amp; SERVICE MUSIC</span>
+            <span class="mono">Pages ${pageNum('2–3', '1–2', '2–4')}</span>
+          </div>
+
+          <div class="origin-block origin-fixed">
+            ${pill('Fixed Template (~70%) · Parish Mission &amp; Welcome', '#6b7280')}
+            <div class="text-center fw-bold c-900" style="margin-bottom:6px;letter-spacing:0.03em">
+              ${isBi ? 'THE WORD OF GOD · LA PALABRA DE DIOS' : 'THE WORD OF GOD'}
+            </div>
+            ${bilingualBlock(
+              `<div><strong>Welcome &amp; Mission:</strong> God has invited the Church of St. Paul in the Desert to share the abundant love of Jesus Christ in a caring and diverse community. Wherever you are in your spiritual journey, you are welcome.</div>`,
+              `<div><strong>Bienvenida y Misión:</strong> Dios ha invitado a la Iglesia de San Pablo en el Desierto a compartir el abundante amor de Jesucristo en una comunidad diversa. Dondequiera que estés en tu camino espiritual, eres bienvenido.</div>`,
+              isBi
+            )}
+          </div>
+
+          <div class="origin-block origin-step4">
+            ${pill(isBi ? 'Step 4 · Opening Song (#287 · Free Library — Printed As-Is, NOT Translated)' : 'Step 4 · Opening Song (#287 · Auto-Inserted from Free Library)', '#16a34a')}
+            <div class="flex-between fw-bold c-900">
+              <span>THE ENTRANCE HYMN 287 — “For all the saints”</span>
+              <span class="italic fw-norm t-xs c-600">Tune: Sine Nomine · Verses 1, 2, 7 &amp; 8</span>
+            </div>
+            ${staffSvg('1. For all the saints, who from their labors rest, who thee by faith before the world confessed,', '2. Thou wast their rock, their fortress, and their might; thou, Lord, their Captain in the well-fought fight;', isCompact)}
+            <div class="t-xs c-500">Words: William Walsham How (1823–1897). Music: Ralph Vaughan Williams (1872–1958). Public Domain.</div>
+          </div>
+
+          <div class="origin-block origin-fixed stack-sm">
+            ${pill('Fixed Template · Opening Acclamation &amp; Seasonal Gloria (S 278)', '#6b7280')}
+            ${bilingualBlock(
+              `<div><em>Celebrant:</em> Blessed be God: Father, Son and Holy Spirit.<br/><em>People:</em> <strong>And blessed be God's kingdom, now and for ever. Amen.</strong></div>`,
+              `<div><em>Celebrante:</em> Bendito sea Dios: Padre, Hijo y Espíritu Santo.<br/><em>Pueblo:</em> <strong>Y bendito sea su reino, ahora y por siempre. Amén.</strong></div>`,
+              isBi
+            )}
+            <div class="inset-box">
+              <div class="flex-between t-xs fw-bold"><span>THE HYMN OF PRAISE S 278 — Gloria in excelsis</span><span class="fw-norm italic">William Mathias</span></div>
+              ${staffSvg('1. Glory to God in the highest, and peace to his people on earth. 2. Lord God, heavenly King...', '', true)}
+            </div>
+          </div>
+        </section>`;
+
+      // SECTION 3: COLLECT & BIBLE READINGS
+      const sec3 = `
+        <section id="sec-3" class="paper-page ${padClass} ${fontClass}">
+          <div class="page-header">
+            <span>SECTION 3 · COLLECT OF THE DAY, READINGS &amp; PSALM</span>
+            <span class="mono">Pages ${pageNum('4–6', '2–3', '5–8')}</span>
+          </div>
+
+          <div class="origin-block origin-step2 stack-md">
+            ${pill(isBi ? 'Step 2 · Auto-Loaded from RCL Database (NRSV English + Spanish)' : 'Step 2 · Auto-Loaded from RCL Database (NRSV — Zero Typing)', '#2563eb')}
+
+            <div>
+              <div class="fw-bold c-900" style="margin-bottom:4px">${isBi ? 'THE COLLECT OF THE DAY · LA COLECTA DEL DÍA' : 'THE COLLECT OF THE DAY'}</div>
+              ${bilingualBlock(
+                `<p>Almighty God, you have knit together your elect in one communion and fellowship in the mystical body of your Son Christ our Lord: Give us grace so to follow your blessed saints in all virtuous and godly living, through Jesus Christ our Lord. <strong>Amen.</strong></p>`,
+                `<p>Dios todopoderoso, que has unido a tus elegidos en una sola comunión en el cuerpo místico de tu Hijo Cristo nuestro Señor: Danos gracia para seguir a tus benditos santos en toda vida virtuosa, por Jesucristo nuestro Señor. <strong>Amén.</strong></p>`,
+                isBi
+              )}
+            </div>
+
+            <div class="divider-top">
+              <div class="flex-between fw-bold c-900" style="margin-bottom:4px">
+                <span>${isBi ? 'THE FIRST LESSON · PRIMERA LECTURA' : 'THE FIRST LESSON'}</span>
+                <span>Revelation 7:9–17</span>
+              </div>
+              ${bilingualBlock(
+                `<p>After this I, John, looked, and there was a great multitude that no one could count, from every nation, from all tribes and peoples and languages, standing before the throne and before the Lamb, robed in white, with palm branches in their hands... <em>Reader:</em> Hear what the Spirit is saying to God's people. <strong>People: Thanks be to God.</strong></p>`,
+                `<p>Después de esto miré, y he aquí una gran multitud, la cual nadie podía contar, de todas naciones y tribus y pueblos y lenguas, que estaban delante del trono y en la presencia del Cordero, vestidos de ropas blancas... <em>Lector:</em> Escuchen lo que el Espíritu dice al pueblo de Dios. <strong>Pueblo: Demos gracias a Dios.</strong></p>`,
+                isBi
+              )}
+            </div>
+
+            <div class="divider-top">
+              <div class="flex-between fw-bold c-900" style="margin-bottom:4px">
+                <span>${isBi ? 'THE PSALTER · EL SALMO' : 'THE PSALTER'}</span>
+                <span>Psalm 34:1–10, 22</span>
+              </div>
+              ${bilingualBlock(
+                `<div>
+                  <div>1 I will bless the LORD at all times; * <strong>his praise shall ever be in my mouth.</strong></div>
+                  <div>2 I will glory in the LORD; * <strong>let the humble hear and rejoice.</strong></div>
+                  <div>8 Taste and see that the LORD is good; * <strong>happy are they who trust in him!</strong></div>
+                </div>`,
+                `<div>
+                  <div>1 Bendeciré al SEÑOR en todo tiempo; * <strong>su alabanza estará de continuo en mi boca.</strong></div>
+                  <div>2 En el SEÑOR se gloriará mi alma; * <strong>lo oirán los mansos, y se alegrarán.</strong></div>
+                  <div>8 Gustad, y ved que es bueno el SEÑOR; * <strong>¡dichoso el que confía en él!</strong></div>
+                </div>`,
+                isBi
+              )}
+            </div>
+
+            <div class="divider-top">
+              <div class="flex-between fw-bold c-900" style="margin-bottom:4px">
+                <span>${isBi ? 'THE SECOND LESSON · SEGUNDA LECTURA' : 'THE SECOND LESSON'}</span>
+                <span>1 John 3:1–3</span>
+              </div>
+              ${bilingualBlock(
+                `<p>See what love the Father has given us, that we should be called children of God; and that is what we are...</p>`,
+                `<p>Mirad cuál amor nos ha dado el Padre, para que seamos llamados hijos de Dios; y eso somos...</p>`,
+                isBi
+              )}
+            </div>
+          </div>
+        </section>`;
+
+      // SECTION 4: SEQUENCE HYMN & GOSPEL
+      const sec4 = `
+        <section id="sec-4" class="paper-page ${padClass} ${fontClass}">
+          <div class="page-header">
+            <span>SECTION 4 · SEQUENCE HYMN &amp; HOLY GOSPEL</span>
+            <span class="mono">Pages ${pageNum('6–7', '4', '9–10')}</span>
+          </div>
+
+          <div class="origin-block origin-step4">
+            ${pill('Step 4 · Sequence Song (#279 · Free Library)', '#16a34a')}
+            <div class="flex-between fw-bold c-900">
+              <span>THE SEQUENCE HYMN 279 — “For thy dear Saints, O Lord”</span>
+              <span class="italic fw-norm t-xs c-600">St. George · Verses 1–3</span>
+            </div>
+            ${staffSvg('1. For thy dear saints, O Lord, who strove in thee to live, who followed thee, obeyed, adored...', '', true)}
+          </div>
+
+          <div class="origin-block origin-step2">
+            ${pill(isBi ? 'Step 2 · Auto RCL Gospel (NRSV + ES)' : 'Step 2 · Auto RCL Gospel (NRSV)', '#2563eb')}
+            <div class="flex-between fw-bold c-900" style="margin-bottom:4px">
+              <span>${isBi ? 'THE HOLY GOSPEL · EL SANTO EVANGELIO' : 'THE HOLY GOSPEL'}</span>
+              <span>Matthew 5:1–12</span>
+            </div>
+            ${bilingualBlock(
+              `<p><em>Priest:</em> The Holy Gospel according to Matthew. <strong>People: Glory to you, Lord Christ.</strong><br/>When Jesus saw the crowds, he went up the mountain and began to teach them: “Blessed are the poor in spirit, for theirs is the kingdom of heaven. Blessed are those who mourn, for they will be comforted. Blessed are the peacemakers, for they will be called children of God...”<br/><em>Priest:</em> The Gospel of the Lord. <strong>People: Praise to you, Lord Christ.</strong></p>`,
+              `<p><em>Sacerdote:</em> El Santo Evangelio según Mateo. <strong>Pueblo: ¡Gloria a ti, Cristo Señor!</strong><br/>Viendo la multitud, subió al monte y comenzó a enseñarles: “Bienaventurados los pobres en espíritu, porque de ellos es el reino de los cielos. Bienaventurados los que lloran, porque ellos recibirán consolación. Bienaventurados los pacificadores...”<br/><em>Sacerdote:</em> El Evangelio del Señor. <strong>Pueblo: Te alabamos, Cristo Señor.</strong></p>`,
+              isBi
+            )}
+          </div>
+        </section>`;
+
+      // SECTION 5: PRAYERS, PEACE & PRESENTATION
+      const sec5 = `
+        <section id="sec-5" class="paper-page ${padClass} ${fontClass}">
+          <div class="page-header">
+            <span>SECTION 5 · PRAYERS, THE PEACE &amp; PRESENTATION</span>
+            <span class="mono">Pages ${pageNum('7–9', '5', '11–13')}</span>
+          </div>
+
+          <div class="origin-block origin-fixed stack-md">
+            ${pill('Fixed Template (~70%) · Same Weekly Ceremony Text &amp; Doxology', '#6b7280')}
+            ${bilingualBlock(
+              `<div><strong>THE RENEWAL OF BAPTISMAL VOWS / CREED</strong><br/><em>Celebrant:</em> Do you believe in God the Father?<br/><em>People:</em> <strong>I believe in God, the Father almighty, creator of heaven and earth.</strong><br/><em>Celebrant:</em> Will you strive for justice and peace among all people?<br/><em>People:</em> <strong>I will, with God's help.</strong></div>`,
+              `<div><strong>RENOVACIÓN DE LOS VOTOS BAUTISMALES / CREDO</strong><br/><em>Celebrante:</em> ¿Crees en Dios Padre?<br/><em>Pueblo:</em> <strong>Creo en Dios Padre todopoderoso, creador del cielo y de la tierra.</strong><br/><em>Celebrante:</em> ¿Lucharás por la justicia y la paz entre todos los pueblos?<br/><em>Pueblo:</em> <strong>Sí, con la ayuda de Dios.</strong></div>`,
+              isBi
+            )}
+            ${bilingualBlock(
+              `<div class="divider-top"><strong>THE PEACE:</strong> <em>Celebrant:</em> The peace of the Lord be always with you. <strong>People: And also with you.</strong><br/><span class="t-xs italic c-600">Text "STPAULSPS" to 73256 to give using your mobile device.</span></div>`,
+              `<div class="divider-top"><strong>LA PAZ:</strong> <em>Celebrante:</em> La paz del Señor sea siempre con ustedes. <strong>Pueblo: Y con tu espíritu.</strong><br/><span class="t-xs italic c-600">Envía "STPAULSPS" al 73256 para dar desde tu teléfono.</span></div>`,
+              isBi
+            )}
+            <div class="divider-top">
+              <div class="flex-between t-xs fw-bold"><span>THE PRESENTATION — Doxology</span><span class="fw-norm italic">Duke Street (Fixed weekly)</span></div>
+              ${staffSvg('Praise God from whom all blessings flow; Praise God all creatures here below...', '', true)}
+            </div>
+          </div>
+        </section>`;
+
+      // SECTION 6: HOLY COMMUNION, SANCTUS & LORD'S PRAYER
+      const sec6 = `
+        <section id="sec-6" class="paper-page ${padClass} ${fontClass}">
+          <div class="page-header">
+            <span>SECTION 6 · HOLY COMMUNION, SANCTUS &amp; LORD'S PRAYER</span>
+            <span class="mono">Pages ${pageNum('9–12', '6', '14–16')}</span>
+          </div>
+
+          <div class="origin-block origin-fixed stack-md">
+            ${pill('Fixed Template (~70%) · Eucharistic Prayer, Sanctus &amp; Communion Guide', '#6b7280')}
+            ${bilingualBlock(
+              `<div><strong>THE EUCHARISTIC PRAYER:</strong> <em>Celebrant:</em> Lift up your hearts. <strong>People: We lift them to the Lord.</strong> It is truly right to glorify you, Father, and to give you thanks...</div>`,
+              `<div><strong>LA PLEGARIA EUCARÍSTICA:</strong> <em>Celebrante:</em> Elevemos los corazones. <strong>Pueblo: Los elevamos al Señor.</strong> Es justo glorificarte, Padre, y darte gracias...</div>`,
+              isBi
+            )}
+            <div class="inset-box">
+              <div class="flex-between t-xs fw-bold"><span>SANCTUS 128 — Holy, holy, holy Lord</span><span class="fw-norm italic">William Mathias (Fixed seasonal)</span></div>
+              ${staffSvg('Holy, holy, holy Lord, God of power and might, heaven and earth are full of your glory...', '', true)}
+            </div>
+            <div class="divider-top">
+              <div class="fw-bold c-900" style="margin-bottom:4px">THE LORD'S PRAYER <span class="t-xs fw-norm c-500">(Already side-by-side EN/ES even in St. Paul's Standard PDF!)</span></div>
+              <div class="lords-prayer-grid">
+                <div class="lords-prayer-left">
+                  Our Father, who art in heaven, hallowed be thy Name, thy kingdom come, thy will be done, on earth as it is in heaven. Give us this day our daily bread...
+                </div>
+                <div>
+                  Padre nuestro, que estás en el cielo, santificado sea tu Nombre, venga tu reino, hágase tu voluntad, en la tierra como en el cielo. Danos hoy nuestro pan de cada día...
+                </div>
+              </div>
+            </div>
+            <div class="inset-box t-xs">
+              <strong>NAVIGATING COMMUNION:</strong> All are welcome. Options: Bread &amp; Common Cup, Bread &amp; Intinction, Bread only, or Blessing (arms crossed). Gluten-free wafers available.
+            </div>
+          </div>
+        </section>`;
+
+      // SECTION 7: COMMUNION HYMN #232 & WEEKLY ANNOUNCEMENTS
+      const sec7 = `
+        <section id="sec-7" class="paper-page ${padClass} ${fontClass}">
+          <div class="page-header">
+            <span>SECTION 7 · COMMUNION HYMN &amp; WEEKLY ANNOUNCEMENTS</span>
+            <span class="mono">Pages ${pageNum('13–14', '7', '17–18')}</span>
+          </div>
+
+          <div class="origin-block origin-step4">
+            ${pill(isBi ? 'Step 4 · Uploaded OneLicense PDF (#232 — Private Per Parish, Printed As-Is)' : 'Step 4 · Uploaded OneLicense PDF (#232 · Auto-Rendered at 300 DPI)', '#16a34a')}
+            <div class="flex-between fw-bold c-900">
+              <span>THE COMMUNION HYMN 232 — “By all your saints still striving”</span>
+              <span class="italic fw-norm t-xs c-600">Nyland · Uploaded 232.pdf</span>
+            </div>
+            ${staffSvg('1. By all your saints still striving, for all your saints at rest, your holy Name, O Jesus...', '', true)}
+          </div>
+
+          <div class="origin-block origin-step5">
+            ${pill(isBi ? 'Step 5 · Weekly Announcements (AI Polished + [Draft ES] Button)' : "Step 5 · Weekly Announcements (Rough Notes → AI Polished in Lorenzo's Voice)", '#ea580c')}
+            <div class="fw-bold c-900" style="margin-bottom:4px">${isBi ? 'PARISH ANNOUNCEMENTS · ANUNCIOS PARROQUIALES' : 'PARISH ANNOUNCEMENTS — EL DÍA DE LOS MUERTOS'}</div>
+            ${bilingualBlock(
+              `<p><strong>Day of the Dead Procession &amp; Altar:</strong> After the service, all are invited to join our procession to the memorial garden <em>ofrenda</em> to place photos and names of loved ones. A special Día de los Muertos liturgy will be held <strong>Wednesday, Nov 4 at 12:00 PM</strong>, and an All Souls' Requiem at <strong>6:00 PM</strong> (outdoor altar).</p>`,
+              `<p><strong>Procesión y Altar del Día de los Muertos:</strong> Después del servicio, todos están invitados a la procesión a la <em>ofrenda</em> en el jardín memorial para colocar fotos y nombres de sus seres queridos. Habrá una liturgia especial el <strong>miércoles 4 de noviembre a las 12:00 PM</strong> y Réquiem a las <strong>6:00 PM</strong>.</p>`,
+              isBi
+            )}
+          </div>
+
+          <div class="origin-block origin-fixed">
+            ${pill('Fixed Template · Postcommunion Prayer, Blessing &amp; Dismissal', '#6b7280')}
+            ${bilingualBlock(
+              `<div><em>Priest:</em> Go in peace to love and serve the Lord. Alleluia, Alleluia! <strong>People: Thanks be to God. Alleluia, Alleluia!</strong></div>`,
+              `<div><em>Sacerdote:</em> Vayan en paz para amar y servir al Señor. ¡Aleluya! <strong>Pueblo: Demos gracias a Dios. ¡Aleluya!</strong></div>`,
+              isBi
+            )}
+          </div>
+        </section>`;
+
+      // SECTION 8: BACK COVER & MANDATORY DUAL LEGAL FOOTERS
+      const sec8 = `
+        <section id="sec-8" class="paper-page ${padClass} ${fontClass}">
+          <div class="page-header">
+            <span>SECTION 8 · BACK COVER, DIRECTORY &amp; MANDATORY LEGAL FOOTERS</span>
+            <span class="mono">Pages ${pageNum('15–16', '8', '19–20')}</span>
+          </div>
+
+          <div class="origin-block origin-fixed stack-sm">
+            ${pill('Fixed Template · Clergy, Staff, Vestry, Logo &amp; Giving QR (Saved Once)', '#6b7280')}
+            <div class="dir-grid">
+              <div class="dir-card">
+                <div class="fw-bold c-900" style="margin-bottom:4px">CLERGY &amp; STAFF</div>
+                <div>The Rt. Rev. Dr. Susan Brown Snook, <em>Bishop</em></div>
+                <div>The Rev. Jessie Thompson &amp; The Rev. Dan Kline, <em>Rectors</em></div>
+                <div>Charles Peery, <em>Director of Music</em> · Nancy Leal, <em>Parish Admin</em></div>
+              </div>
+              <div class="dir-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <div>
+                  <div class="fw-bold c-900" style="margin-bottom:4px">VESTRY 2026 &amp; GIVING</div>
+                  <div>John Raposa, Senior Warden · Brooke Wolford, Junior Warden</div>
+                  <div class="italic c-600" style="margin-top:4px">Text "STPAULSPS" to 73256</div>
+                </div>
+                <div class="qr-box mono">QR</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="origin-block origin-footer">
+            ${pill('Code-Enforced Mandatory Dual Footers (Verified by Step 6 Approval Gate)', '#dc2626')}
+            <div class="divider-top t-xs c-700 stack-sm">
+              <div><strong>1. Music License Footer (auto-added when any OneLicense PDF is uploaded):</strong><br/>
+              Reprinted with permission under ONE LICENSE #A-700000. All rights reserved.</div>
+              <div><strong>2. AI Disclosure Footer (printed on every bulletin):</strong><br/>
+              ${isBi ? 'AI was used in the creation of this bulletin. / Se utilizó IA en la creación de este boletín.' : 'AI was used in the creation of this bulletin.'}</div>
+            </div>
+          </div>
+        </section>`;
+
+      document.getElementById('booklet-container').innerHTML = sec1 + sec2 + sec3 + sec4 + sec5 + sec6 + sec7 + sec8;
+    }
+
+    function setTemplate(mode) {
+      currentTemplate = mode;
+      ['standard', 'compact', 'bilingual'].forEach(k => {
+        document.getElementById('tab-' + k).classList.toggle('active', k === mode);
+      });
+
+      const m = templateMeta[mode];
+      document.getElementById('meta-name').textContent = m.name;
+      document.getElementById('meta-pages').textContent = m.pages;
+      document.getElementById('meta-desc').innerHTML = m.desc;
+      document.getElementById('meta-style').textContent = m.style;
+      document.getElementById('meta-sheets').textContent = m.sheets;
+
+      const fbox = document.getElementById('meta-flow-box');
+      fbox.className = m.warning ? 'flow-box warning' : 'flow-box';
+      fbox.innerHTML = m.flowHtml;
+
+      renderBooklet(mode);
+    }
+
+    function toggleOrigins() {
+      const checked = document.getElementById('toggle-origins').checked;
+      const container = document.getElementById('booklet-container');
+      container.classList.toggle('show-origins', checked);
+      container.classList.toggle('hide-origins', !checked);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        html.removeAttribute('data-theme');
+        document.getElementById('theme-btn').textContent = 'Dark UI';
+      } else {
+        html.setAttribute('data-theme', 'dark');
+        document.getElementById('theme-btn').textContent = 'Light UI';
+      }
+    }
+
+    setTemplate('standard');
+  </script>
+</body>
+</html>
