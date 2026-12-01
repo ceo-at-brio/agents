@@ -539,18 +539,6 @@
           <li><b>Prepare a different date:</b> Pick a future Sunday from a calendar.</li>
           <li><b>Brand-new church:</b> The list is empty and shows “No approved leaflets yet…”.</li>
         </ul>
-        <div class="note-box">
-          <b>Once-a-year reminder about the reading plan.</b> On the first Sunday of Ordinary Time each year (around June), a banner asks the church to confirm its reading plan: Keep Track 2 or Switch to Track 1. It shows only if the plan has not been confirmed for that year. In a church’s first year, setup already counts as the confirmation. <b>If nobody clicks:</b> the app keeps using the plan already saved. The banner stays until someone answers, and it never blocks work on this week’s bulletin.
-        </div>
-        <div class="modalish" style="margin-top:14px;max-width:100%">
-          <h5>Choose a layout for this Sunday</h5>
-          <p>Shown after Start fresh. You can also change this later in Step 6.</p>
-          <div class="btnrow" style="flex-direction:column;align-items:stretch;gap:8px">
-            <span class="btn primary block sm">Standard Classic</span>
-            <span class="btn ghost block sm">Compact Booklet</span>
-            <span class="btn ghost block sm">Bilingual EN/ES</span>
-          </div>
-        </div>
       </div>
       <div>
         <div class="desk">
@@ -564,14 +552,6 @@
               <span class="right">Sign out</span>
             </div>
             <div class="desk-main">
-              <div style="background:var(--gold-soft);border:1px solid #f0e2bd;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#6f5518">
-                <b>New season · Ordinary Time starts this Sunday (Year A)</b><br>
-                Currently set to: Track 2 (Thematic)
-                <div class="btnrow" style="margin-top:8px">
-                  <span class="btn primary sm">Keep Track 2</span>
-                  <span class="btn ghost sm">Switch to Track 1</span>
-                </div>
-              </div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
                 <b style="font-size:13px">This week</b>
                 <span class="btn ghost sm">Prepare a different date…</span>
@@ -607,7 +587,51 @@
             </div>
           </div>
         </div>
-        <p class="mockcap">Step 1 · Leaflets page · Reading-plan reminder · Choose-layout popup after Start fresh</p>
+        <p class="mockcap">Step 1 · Leaflets home</p>
+        <div class="modalish" style="margin-top:14px;max-width:100%">
+          <h5>Choose a layout for this Sunday</h5>
+          <p>Appears after Start fresh. Can also be changed later in Step 6.</p>
+          <div class="btnrow" style="flex-direction:column;align-items:stretch;gap:8px">
+            <span class="btn primary block sm">Standard Classic</span>
+            <span class="btn ghost block sm">Compact Booklet</span>
+            <span class="btn ghost block sm">Bilingual EN/ES</span>
+          </div>
+        </div>
+        <p class="mockcap">After Start fresh · pick a layout</p>
+      </div>
+    </div>
+
+    <div class="jstep reverse" id="step1-track">
+      <div>
+        <div class="desk">
+          <div class="desk-chrome">
+            <div class="desk-dots"><i></i><i></i><i></i></div>
+            <div class="desk-url">app.example.com/leaflets · top of page</div>
+          </div>
+          <div class="desk-body">
+            <div class="desk-main">
+              <div style="background:var(--gold-soft);border:1px solid #f0e2bd;border-radius:8px;padding:12px 14px;font-size:12.5px;color:#6f5518">
+                <b>New season · Ordinary Time starts this Sunday (Year A)</b><br>
+                Currently set to: Track 2 (Thematic)
+                <div class="btnrow" style="margin-top:10px">
+                  <span class="btn primary sm">Keep Track 2</span>
+                  <span class="btn ghost sm">Switch to Track 1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mockcap">Once-a-year banner on the Leaflets page</p>
+      </div>
+      <div class="jcopy">
+        <div class="step-badge">Step 1 · Once a year</div>
+        <h3 style="margin-top:0">Confirm the reading plan</h3>
+        <p>Around June, when Ordinary Time starts, a banner may appear on the Leaflets page.</p>
+        <ul class="clean">
+          <li>Ask: Keep Track 2 or Switch to Track 1?</li>
+          <li>Shows only if not confirmed yet this year. First-year setup already counts.</li>
+          <li>If nobody clicks: keep the saved plan. Banner stays, but work can continue.</li>
+        </ul>
       </div>
     </div>
 
